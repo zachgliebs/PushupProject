@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pushup 2027 — Team Accountability Tracker</title>
+
+  <!-- iOS Home Screen / PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pushup 2027" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2309090b'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='%2318181b' stroke='%23a3e635' stroke-width='5'/%3E%3Ctext x='90' y='88' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='48' fill='%23a3e635'%3E365%3C/text%3E%3Ctext x='90' y='128' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%23fafafa'%3E2027%3C/text%3E%3C/svg%3E" />
+
+  <!-- Fonts & CDN Libraries -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            volt: '#a3e635',
+            surface: '#121216',
+            card: '#18181c',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .safe-top {
+      padding-top: max(0.75rem, var(--sat));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.65rem, var(--sab));
+    }
+    .glass-bar {
+      background: rgba(14, 14, 18, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .pulse-ring {
+      animation: pulseRing 0.45s ease-out;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.7); }
+      100% { box-shadow: 0 0 0 24px rgba(163, 230, 53, 0); }
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
+    input[type="range"] {
+      accent-color: #a3e635;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-zinc-100 selection:bg-lime-400 selection:text-zinc-950">
+
+  <!-- Dynamic Manifest Injection for Android/iOS Home Screen -->
+  <script>
+    (function injectManifest() {
+      try {
+        const manifest = {
+          name: "Pushup 2027 — Team Challenge",
+          short_name: "Pushup 2027",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#09090b",
+          theme_color: "#09090b",
+          description: "Daily escalating pushup challenge for 2027 with camera rep tracking and team penalty debt."
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 glass-bar border-b border-white/[0.08] safe-top">
+    <div class="max-w-4xl mx-auto px-4 pb-3 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center shrink-0">
+          <span class="text-xs font-black text-lime-400 tracking-tighter">365</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-extrabold tracking-tight text-white truncate">Pushup 2027</h1>
+            <span id="demo-badge" class="hidden text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/25">Demo</span>
+          </div>
+          <p id="header-team-name" class="text-[11px] text-zinc-400 truncate">2027 Pushup Pact</p>
+        </div>
+      </div>
+
+      <!-- Day Navigator -->
+      <div class="flex items-center gap-1 bg-zinc-900 border border-white/10 rounded-full px-1.5 py-1">
+        <button id="btn-prev-day" type="button" aria-label="Previous day" class="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-open-day-picker" type="button" class="px-2 py-0.5 text-center rounded-full hover:bg-white/5 transition">
+          <span id="header-day-label" class="text-xs font-bold text-lime-400 tabular-nums">Day 5</span>
+          <span class="text-[11px] text-zinc-400 hidden sm:inline"> · <span id="header-date-label">Jan 5, 2027</span></span>
+        </button>
+        <button id="btn-next-day" type="button" aria-label="Next day" class="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Right Action Icons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-open-reminders" type="button" aria-label="Reminders" class="relative w-9 h-9 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/20 transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="reminder-active-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-lime-400"></span>
+        </button>
+        <button id="btn-open-install" type="button" aria-label="Pin to Home Screen" class="w-9 h-9 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/20 transition">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Shell -->
+  <main class="max-w-4xl mx-auto px-4 pt-4 pb-28">
+
+    <!-- Countdown Banner (shown if real date is before 2027) -->
+    <div id="pre2027-banner" class="hidden mb-4 rounded-2xl bg-gradient-to-r from-lime-400/10 via-zinc-900 to-zinc-900 border border-lime-400/25 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 text-xs">
+        <i data-lucide="calendar-clock" class="w-4 h-4 text-lime-400 shrink-0"></i>
+        <span id="pre2027-text" class="text-zinc-200">2027 starts in 6 days! Previewing Day 5 with sample data.</span>
+      </div>
+      <button id="btn-reset-clean" type="button" class="text-xs font-semibold text-lime-400 hover:text-lime-300 underline underline-offset-2">
+        Reset for Jan 1
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: TODAY ==================== -->
+    <section id="tab-today" class="space-y-4">
+
+      <!-- Hero Daily Quota Card -->
+      <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5 sm:p-6 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-56 h-56 rounded-full bg-lime-400/10 blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="today-date-pill" class="text-xs font-semibold text-zinc-400">Tuesday, Jan 5, 2027</span>
+              <span id="today-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25">In Progress</span>
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <span id="today-done-count" class="text-5xl sm:text-6xl font-black tracking-tight text-white tabular-nums">0</span>
+              <span class="text-2xl font-bold text-zinc-500 tabular-nums">/ <span id="today-target-count" class="text-zinc-300">10</span></span>
+              <span class="text-sm font-medium text-zinc-400">pushups</span>
+            </div>
+            <div id="today-quota-breakdown" class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Progress Ring -->
+          <div class="flex items-center gap-4 sm:flex-col sm:items-end">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.08)" stroke-width="10" fill="none" />
+                <circle id="today-ring-progress" cx="50" cy="50" r="42" stroke="#a3e635" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="transition-all duration-500" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="today-pct-text" class="text-lg font-extrabold text-white tabular-nums">0%</span>
+                <span class="text-[10px] text-zinc-400 uppercase tracking-wider">Done</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 relative z-10">
+          <button id="btn-launch-camera" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-lime-400 hover:bg-lime-300 active:scale-[0.99] text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-lime-400/15">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>Track with Camera</span>
+          </button>
+          <button id="btn-open-quick-log" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-zinc-800/90 hover:bg-zinc-800 border border-white/10 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-lime-400"></i>
+            <span>Quick Log Set</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Penalty Alert Banner (shown if someone missed today) -->
+      <div id="penalty-alert-card" class="hidden rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-rose-500/20 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="flame" class="w-5 h-5 text-rose-400"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-sm font-bold text-rose-200">Penalty Debt Active!</h3>
+          <p id="penalty-alert-text" class="text-xs text-rose-200/80 mt-0.5 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Team Check-In Board for Active Day -->
+      <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Team Check-In</h2>
+            <p class="text-xs text-zinc-400">Mark anyone who missed to automatically add their reps to the squad.</p>
+          </div>
+          <button id="btn-goto-invite" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 flex items-center gap-1.5 transition shrink-0">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5 text-lime-400"></i>
+            <span>Invite</span>
+          </button>
+        </div>
+
+        <div id="today-team-list" class="space-y-2.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- 2027 Escalation Snapshot -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="rounded-2xl bg-[#141418] border border-white/[0.08] p-3.5">
+          <p class="text-[11px] font-medium text-zinc-400">Tomorrow</p>
+          <p id="snap-tomorrow" class="text-xl font-extrabold text-white mt-0.5 tabular-nums">6</p>
+          <p class="text-[10px] text-zinc-500">base reps</p>
+        </div>
+        <div class="rounded-2xl bg-[#141418] border border-white/[0.08] p-3.5">
+          <p class="text-[11px] font-medium text-zinc-400">Your Streak</p>
+          <p id="snap-streak" class="text-xl font-extrabold text-lime-400 mt-0.5 tabular-nums">4d</p>
+          <p class="text-[10px] text-zinc-500">days active</p>
+        </div>
+        <div class="rounded-2xl bg-[#141418] border border-white/[0.08] p-3.5">
+          <p class="text-[11px] font-medium text-zinc-400">2027 Goal</p>
+          <p class="text-xl font-extrabold text-white mt-0.5 tabular-nums">66,795</p>
+          <p class="text-[10px] text-zinc-500">per person</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CAMERA TRACKER ==================== -->
+    <section id="tab-camera" class="hidden space-y-4">
+
+      <div class="rounded-3xl bg-[#141418] border border-white/[0.08] overflow-hidden">
+        <!-- Camera Header -->
+        <div class="px-5 py-4 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="scan-face" class="w-4 h-4 text-lime-400"></i>
+              Camera Push-Up Counter
+            </h2>
+            <p class="text-xs text-zinc-400">Place phone on the floor under your chest — tracks reps &amp; pace automatically.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="cam-member-select" aria-label="Tracking for member" class="text-xs font-semibold bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-lime-400">
+              <!-- Populated dynamically -->
+            </select>
+            <button id="btn-cam-sound" type="button" aria-label="Toggle sound" class="w-8 h-8 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center text-lime-400 hover:bg-zinc-800 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Switcher: Live Camera vs Nose-Tap -->
+        <div class="px-5 pt-3 flex items-center gap-2">
+          <button id="btn-mode-camera" type="button" class="flex-1 py-2 rounded-xl text-xs font-bold bg-lime-400 text-zinc-950 transition">
+            Live Camera CV
+          </button>
+          <button id="btn-mode-tap" type="button" class="flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 border border-white/10 hover:text-white transition">
+            Floor Nose-Tap
+          </button>
+        </div>
+
+        <!-- Viewport Container -->
+        <div class="p-5">
+          <!-- LIVE CAMERA VIEW -->
+          <div id="view-live-camera">
+            <div id="cam-stage" class="relative w-full aspect-[4/3] sm:aspect-video rounded-2xl bg-zinc-950 border border-white/10 overflow-hidden flex items-center justify-center">
+              <video id="cam-video" playsinline autoplay muted class="absolute inset-0 w-full h-full object-cover scale-x-[-1] hidden"></video>
+              <canvas id="cam-overlay" class="absolute inset-0 w-full h-full pointer-events-none hidden"></canvas>
+              <canvas id="cam-proc" width="48" height="48" class="hidden"></canvas>
+
+              <!-- Idle / Start Camera State -->
+              <div id="cam-idle-ui" class="text-center p-6 max-w-sm">
+                <div class="w-14 h-14 rounded-2xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="video" class="w-7 h-7 text-lime-400"></i>
+                </div>
+                <h3 class="text-sm font-bold text-white">Ready to Track Push-Ups</h3>
+                <p id="cam-status-msg" class="text-xs text-zinc-400 mt-1 mb-4">
+                  Uses front camera proximity &amp; chest-dip detection. All processing stays 100% on your device.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <button id="btn-start-cam" type="button" class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 transition">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span>Start Camera</span>
+                  </button>
+                  <button id="btn-sim-rep" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-zinc-200 font-semibold text-xs flex items-center gap-1.5 transition">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>Test Rep (+1)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live HUD Overlay (when camera running) -->
+              <div id="cam-hud" class="hidden absolute inset-0 pointer-events-none flex flex-col justify-between p-3.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15">
+                    <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+                    <span id="cam-phase-label" class="text-[11px] font-bold text-white uppercase tracking-wider">UP — READY</span>
+                  </div>
+                  <div class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[11px] font-bold text-cyan-300 tabular-nums">
+                    <span id="cam-hud-pace">0.00</span> s/rep
+                  </div>
+                </div>
+
+                <!-- Center Target Reticle -->
+                <div class="flex items-center justify-center">
+                  <div id="cam-reticle" class="w-32 h-32 rounded-full border-2 border-dashed border-lime-400/70 flex flex-col items-center justify-center bg-black/25 transition-transform duration-150">
+                    <span id="cam-hud-reps" class="text-4xl font-black text-white tabular-nums drop-shadow">0</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-lime-300">REPS</span>
+                  </div>
+                </div>
+
+                <!-- Depth Meter Bar -->
+                <div class="bg-black/65 backdrop-blur-md rounded-xl p-2 border border-white/10">
+                  <div class="flex justify-between text-[10px] font-semibold text-zinc-300 mb-1">
+                    <span>Proximity / Dip Signal</span>
+                    <span id="cam-depth-pct" class="tabular-nums">0%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden relative">
+                    <div id="cam-threshold-mark" class="absolute top-0 bottom-0 w-0.5 bg-amber-400 z-10" style="left: 48%"></div>
+                    <div id="cam-depth-bar" class="h-full bg-lime-400 transition-all duration-75" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Camera Controls -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="btn-stop-cam" type="button" class="hidden px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="video-off" class="w-3.5 h-3.5"></i>
+                  <span>Stop</span>
+                </button>
+                <button id="btn-flip-cam" type="button" class="hidden px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 font-semibold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>Flip</span>
+                </button>
+                <button id="btn-calibrate-cam" type="button" class="hidden px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 font-semibold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="crosshair" class="w-3.5 h-3.5 text-lime-400"></i>
+                  <span>Calibrate UP</span>
+                </button>
+                <label class="inline-flex items-center gap-1.5 text-xs text-zinc-400 cursor-pointer select-none px-2 py-1">
+                  <input id="chk-invert-light" type="checkbox" class="rounded bg-zinc-900 border-white/20 text-lime-400 focus:ring-0" />
+                  <span>Bright shirt mode</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-zinc-400">
+                <span>Sensitivity</span>
+                <input id="cam-sensitivity" type="range" min="20" max="80" value="52" class="w-24" />
+              </div>
+            </div>
+          </div>
+
+          <!-- NOSE-TAP MODE VIEW -->
+          <div id="view-nose-tap" class="hidden">
+            <button id="btn-nose-pad" type="button" class="w-full py-14 px-6 rounded-2xl bg-gradient-to-b from-zinc-900 to-zinc-950 border-2 border-dashed border-lime-400/40 hover:border-lime-400 active:scale-[0.98] transition flex flex-col items-center justify-center gap-2 select-none">
+              <span class="text-xs font-bold uppercase tracking-widest text-lime-400">Tap with Nose or Thumb</span>
+              <span id="tap-pad-count" class="text-6xl font-black text-white tabular-nums">0</span>
+              <span class="text-xs text-zinc-400">Each tap logs 1 rep &amp; times your exact pace</span>
+            </button>
+          </div>
+
+          <!-- Live Session Metrics Bar -->
+          <div class="mt-4 grid grid-cols-3 gap-2.5">
+            <div class="rounded-2xl bg-zinc-900/90 border border-white/[0.07] p-3 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Session Reps</p>
+              <p id="sess-reps" class="text-2xl font-black text-lime-400 tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="rounded-2xl bg-zinc-900/90 border border-white/[0.07] p-3 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Avg / Rep</p>
+              <p id="sess-avg" class="text-2xl font-black text-cyan-400 tabular-nums mt-0.5">0.00s</p>
+            </div>
+            <div class="rounded-2xl bg-zinc-900/90 border border-white/[0.07] p-3 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Remaining</p>
+              <p id="sess-remaining" class="text-2xl font-black text-white tabular-nums mt-0.5">10</p>
+            </div>
+          </div>
+
+          <!-- Save / Reset Session Actions -->
+          <div class="mt-4 flex items-center gap-2.5">
+            <button id="btn-save-session" type="button" class="flex-1 py-3.5 px-4 rounded-2xl bg-lime-400 hover:bg-lime-300 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 transition" disabled>
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Finish &amp; Log Set</span>
+            </button>
+            <button id="btn-reset-session" type="button" class="py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 font-bold text-sm transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TEAM ==================== -->
+    <section id="tab-team" class="hidden space-y-4">
+
+      <!-- Team Identity & Invite Card -->
+      <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-lime-400">Your Squad</span>
+            <div class="flex items-center gap-2 mt-0.5">
+              <h2 id="team-title-display" class="text-xl font-extrabold text-white">2027 Pushup Pact</h2>
+              <button id="btn-edit-team-name" type="button" aria-label="Edit team name" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">Invite Code: <span id="team-code-display" class="font-mono font-bold text-zinc-200">PACT-2027</span></p>
+          </div>
+
+          <button id="btn-share-invite" type="button" class="px-4 py-2.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 transition shadow-lg shadow-lime-400/15">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Invite Friends</span>
+          </button>
+        </div>
+
+        <!-- Quick Invite Link Box -->
+        <div class="mt-4 p-3 rounded-2xl bg-zinc-900/90 border border-white/[0.08] flex flex-col sm:flex-row sm:items-center gap-2">
+          <input id="invite-link-input" type="text" readonly class="flex-1 bg-transparent text-xs font-mono text-zinc-300 focus:outline-none truncate" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-copy-link" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-lime-400"></i>
+              <span>Copy Link</span>
+            </button>
+            <button id="btn-copy-msg" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+              <i data-lucide="message-square" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Copy Text</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Teammate + Roster -->
+      <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+        <h3 class="text-base font-bold text-white mb-3">Roster (<span id="roster-count">3</span>)</h3>
+
+        <form id="form-add-member" class="flex gap-2 mb-4">
+          <input id="input-member-name" type="text" maxlength="24" placeholder="Add friend's name (e.g., Sam)..." class="flex-1 rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-lime-400" required />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 transition shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add</span>
+          </button>
+        </form>
+
+        <div id="team-roster-list" class="space-y-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Penalty Rule & Team Sync -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Penalty Rule Card -->
+        <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i>
+            Missed-Day Penalty Rule
+          </h3>
+          <p class="text-xs text-zinc-400 mb-3">Choose how missed pushups transfer to the rest of the team.</p>
+          <div class="space-y-2">
+            <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-zinc-900/90 border border-white/10 cursor-pointer hover:border-lime-400/40 transition">
+              <input type="radio" name="penaltyMode" value="full" class="mt-0.5 text-lime-400 bg-zinc-800 border-white/20" />
+              <div>
+                <p class="text-xs font-bold text-white">Full Debt (Default)</p>
+                <p class="text-[11px] text-zinc-400">Each teammate covers the full missed X reps (Day 5 miss = +5 each).</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-zinc-900/90 border border-white/10 cursor-pointer hover:border-lime-400/40 transition">
+              <input type="radio" name="penaltyMode" value="split" class="mt-0.5 text-lime-400 bg-zinc-800 border-white/20" />
+              <div>
+                <p class="text-xs font-bold text-white">Split Debt Evenly</p>
+                <p class="text-[11px] text-zinc-400">Missed X reps are divided evenly among the remaining teammates.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Check-In Sync Card -->
+        <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-2">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 text-cyan-400"></i>
+              Friend Check-In Sync
+            </h3>
+            <p class="text-xs text-zinc-400 mb-3">
+              Exchange a quick sync code in your group chat to merge friends' logged sets and rep speeds.
+            </p>
+          </div>
+          <div class="space-y-2">
+            <button id="btn-export-sync" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-lime-400"></i>
+              <span>Copy My Sync Code</span>
+            </button>
+            <button id="btn-open-import-sync" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-bold text-zinc-200 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Import Friend's Sync Code</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: STATS ==================== -->
+    <section id="tab-stats" class="hidden space-y-4">
+
+      <!-- Total Push-Ups Hero Tracker -->
+      <div class="rounded-3xl bg-gradient-to-br from-[#18181f] via-[#141418] to-[#101014] border border-white/[0.09] p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="trophy" class="w-5 h-5 text-lime-400"></i>
+            <h2 class="text-base font-extrabold text-white">Total Push-Up Tracker</h2>
+          </div>
+          <span class="text-[11px] font-semibold text-zinc-400 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">2027 Season</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-black/35 border border-lime-400/20 p-3.5">
+            <p class="text-[11px] font-semibold text-zinc-400">Team Total</p>
+            <p id="stat-team-total" class="text-3xl font-black text-lime-400 tabular-nums mt-1">0</p>
+            <p class="text-[10px] text-zinc-500 mt-0.5">all pushups</p>
+          </div>
+          <div class="rounded-2xl bg-black/35 border border-white/[0.07] p-3.5">
+            <p class="text-[11px] font-semibold text-zinc-400">Your Total</p>
+            <p id="stat-my-total" class="text-3xl font-black text-white tabular-nums mt-1">0</p>
+            <p id="stat-my-pct-year" class="text-[10px] text-zinc-500 mt-0.5">0.00% of 66,795</p>
+          </div>
+          <div class="rounded-2xl bg-black/35 border border-white/[0.07] p-3.5">
+            <p class="text-[11px] font-semibold text-zinc-400">Team Avg / Rep</p>
+            <p id="stat-team-avg-rep" class="text-3xl font-black text-cyan-400 tabular-nums mt-1">—</p>
+            <p class="text-[10px] text-zinc-500 mt-0.5">seconds per rep</p>
+          </div>
+          <div class="rounded-2xl bg-black/35 border border-white/[0.07] p-3.5">
+            <p class="text-[11px] font-semibold text-zinc-400">Penalty Reps</p>
+            <p id="stat-penalty-total" class="text-3xl font-black text-rose-400 tabular-nums mt-1">0</p>
+            <p class="text-[10px] text-zinc-500 mt-0.5">missed-day debt</p>
+          </div>
+        </div>
+
+        <!-- 2027 Annual Progress Bar -->
+        <div class="mt-4 pt-4 border-t border-white/[0.07]">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-semibold text-zinc-300">Your 2027 Annual Progress</span>
+            <span id="stat-year-progress-label" class="font-mono text-zinc-400 tabular-nums">0 / 66,795</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden">
+            <div id="stat-year-progress-bar" class="h-full bg-gradient-to-r from-lime-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Person Leaderboard & Breakdown -->
+      <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Squad Leaderboard</h3>
+            <p class="text-xs text-zinc-400">Total pushups, average time per rep, fastest pace, and accountability.</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table class="w-full text-left border-collapse min-w-[500px]">
+            <thead>
+              <tr class="border-b border-white/[0.08] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <th class="pb-2.5 pr-3">Member</th>
+                <th class="pb-2.5 px-2 text-right">Total Reps</th>
+                <th class="pb-2.5 px-2 text-right">Avg / Rep</th>
+                <th class="pb-2.5 px-2 text-right">Fastest</th>
+                <th class="pb-2.5 px-2 text-right">Time Under</th>
+                <th class="pb-2.5 pl-2 text-right">Missed</th>
+              </tr>
+            </thead>
+            <tbody id="stats-leaderboard-body" class="divide-y divide-white/[0.06] text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Push-Ups by Person</h3>
+          <p class="text-xs text-zinc-400 mb-3">Base reps vs. extra penalty reps covered</p>
+          <div class="relative h-60">
+            <canvas id="chart-by-person"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Daily Volume &amp; Rep Pace</h3>
+          <p class="text-xs text-zinc-400 mb-3">Team total reps &amp; avg sec/rep by day</p>
+          <div class="relative h-60">
+            <canvas id="chart-daily-trend"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity Log -->
+      <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold text-white">Workout Log</h3>
+          <select id="log-filter-member" aria-label="Filter log by member" class="text-xs font-semibold bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-lime-400">
+            <option value="all">All Members</option>
+          </select>
+        </div>
+        <div id="stats-log-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Tab Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-white/[0.08] safe-bottom">
+    <div class="max-w-4xl mx-auto px-2 pt-2 grid grid-cols-4 gap-1">
+      <button data-tab="today" type="button" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-lime-400 transition">
+        <i data-lucide="flame" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-1">Today</span>
+      </button>
+      <button data-tab="camera" type="button" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-200 transition">
+        <i data-lucide="camera" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-1">Camera</span>
+      </button>
+      <button data-tab="team" type="button" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-200 transition">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-1">Team</span>
+      </button>
+      <button data-tab="stats" type="button" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-200 transition">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-1">Stats</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+
+    <!-- 1. Quick Log Modal -->
+    <div id="modal-quick-log" class="modal-panel hidden w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#16161b] border border-white/10 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Quick Log Push-Ups</h3>
+        <button data-close-modal type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-quick-log" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 mb-1">Who did the set?</label>
+          <select id="ql-member" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Push-Ups</label>
+            <input id="ql-reps" type="number" min="1" max="1000" value="5" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3 py-2.5 text-sm text-white tabular-nums focus:outline-none focus:border-lime-400" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 mb-1">Avg Sec / Rep</label>
+            <input id="ql-pace" type="number" step="0.1" min="0.4" max="15" value="1.8" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3 py-2.5 text-sm text-white tabular-nums focus:outline-none focus:border-lime-400" required />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-sm transition">
+          Log Set
+        </button>
+      </form>
+    </div>
+
+    <!-- 2. Reminders Modal -->
+    <div id="modal-reminders" class="modal-panel hidden w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#16161b] border border-white/10 p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="bell-ring" class="w-4 h-4 text-lime-400"></i>
+          Daily Reminders
+        </h3>
+        <button data-close-modal type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-900 border border-white/10">
+        <div>
+          <p class="text-sm font-bold text-white">Periodic Reminders</p>
+          <p id="rem-perm-status" class="text-[11px] text-zinc-400">Nudge me until today's reps are done</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input id="rem-enabled" type="checkbox" class="sr-only peer" />
+          <div class="w-11 h-6 bg-zinc-700 rounded-full peer peer-checked:bg-lime-400 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Every</label>
+          <select id="rem-interval" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-2.5 py-2 text-xs font-semibold text-white">
+            <option value="1">1 hour</option>
+            <option value="2">2 hours</option>
+            <option value="3" selected>3 hours</option>
+            <option value="4">4 hours</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Start</label>
+          <select id="rem-start" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-2.5 py-2 text-xs font-semibold text-white">
+            <option value="7">7:00 AM</option>
+            <option value="8">8:00 AM</option>
+            <option value="9" selected>9:00 AM</option>
+            <option value="10">10:00 AM</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-zinc-400 mb-1">End</label>
+          <select id="rem-end" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-2.5 py-2 text-xs font-semibold text-white">
+            <option value="20">8:00 PM</option>
+            <option value="21">9:00 PM</option>
+            <option value="22" selected>10:00 PM</option>
+            <option value="23">11:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2.5 text-xs text-zinc-300 cursor-pointer">
+        <input id="rem-mute-done" type="checkbox" checked class="rounded bg-zinc-900 border-white/20 text-lime-400" />
+        <span>Auto-silence once today's pushups are complete</span>
+      </label>
+
+      <!-- Computed Schedule Preview -->
+      <div class="p-3 rounded-2xl bg-zinc-900/70 border border-white/[0.06]">
+        <p class="text-[11px] font-semibold text-zinc-400 mb-1.5">Today's Reminder Slots</p>
+        <div id="rem-schedule-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button id="btn-test-reminder" type="button" class="py-2.5 px-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>Test Reminder</span>
+        </button>
+        <button id="btn-download-ics" type="button" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>iOS Calendar (.ics)</span>
+        </button>
+      </div>
+      <p class="text-[11px] text-zinc-500 leading-relaxed">
+        Tip: On iPhone, pin this app to your Home Screen first to enable native web notifications, or download the .ics file for guaranteed lock-screen alerts even when the app is closed.
+      </p>
+    </div>
+
+    <!-- 3. Day Picker Modal -->
+    <div id="modal-day-picker" class="modal-panel hidden w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-[#16161b] border border-white/10 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Jump to 2027 Day</h3>
+        <button data-close-modal type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-2">
+          <span id="dp-preview-day" class="text-lime-400">Day 5</span>
+          <span id="dp-preview-date" class="text-zinc-300">Tue, Jan 5, 2027</span>
+        </div>
+        <input id="dp-slider" type="range" min="1" max="365" value="5" class="w-full" />
+        <div class="flex justify-between text-[10px] text-zinc-500 mt-1">
+          <span>Jan 1 (1)</span>
+          <span>Jul 2 (183)</span>
+          <span>Dec 31 (365)</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5">
+        <button data-jump-day="1" type="button" class="py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-bold text-zinc-200">Day 1</button>
+        <button data-jump-day="5" type="button" class="py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-bold text-zinc-200">Day 5</button>
+        <button data-jump-day="100" type="button" class="py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-bold text-zinc-200">Day 100</button>
+        <button data-jump-day="365" type="button" class="py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-bold text-zinc-200">Day 365</button>
+      </div>
+      <button id="btn-apply-day" type="button" class="w-full py-3 rounded-2xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-sm transition">
+        Go to Day
+      </button>
+    </div>
+
+    <!-- 4. Pin to Home Screen Modal -->
+    <div id="modal-install" class="modal-panel hidden w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#16161b] border border-white/10 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-lime-400"></i>
+          Pin to Home Screen
+        </h3>
+        <button data-close-modal type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <ol class="space-y-2.5 text-xs text-zinc-300">
+        <li class="flex gap-2.5 items-start">
+          <span class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-400 font-bold flex items-center justify-center shrink-0">1</span>
+          <span>Host this single HTML file on HTTPS (e.g. GitHub Pages as <code class="text-lime-300">index.html</code>) so iOS Safari grants camera and notification access.</span>
+        </li>
+        <li class="flex gap-2.5 items-start">
+          <span class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-400 font-bold flex items-center justify-center shrink-0">2</span>
+          <span>Open the URL in <strong>Safari</strong> on iPhone (or Chrome on Android) and tap the <strong>Share</strong> button.</span>
+        </li>
+        <li class="flex gap-2.5 items-start">
+          <span class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-400 font-bold flex items-center justify-center shrink-0">3</span>
+          <span>Select <strong>Add to Home Screen</strong>. It launches fullscreen like a native app with your custom 2027 icon.</span>
+        </li>
+      </ol>
+      <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+        <button id="btn-reset-all-modal" type="button" class="text-xs font-semibold text-rose-400 hover:text-rose-300">
+          Clear Demo Data &amp; Start Fresh
+        </button>
+        <button data-close-modal type="button" class="px-4 py-2 rounded-xl bg-lime-400 text-zinc-950 font-bold text-xs">
+          Got It
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. Import Sync Code Modal -->
+    <div id="modal-import-sync" class="modal-panel hidden w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#16161b] border border-white/10 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Import Friend's Sync Code</h3>
+        <button data-close-modal type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-400">Paste a sync code from a teammate to merge their logged pushups and missed days into your tracker.</p>
+      <textarea id="input-sync-code" rows="4" placeholder="Paste PUSHUP2027:... code here" class="w-full rounded-xl bg-zinc-900 border border-white/10 p-3 text-xs font-mono text-zinc-200 focus:outline-none focus:border-lime-400"></textarea>
+      <button id="btn-apply-sync" type="button" class="w-full py-3 rounded-2xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-sm transition">
+        Merge Team Data
+      </button>
+    </div>
+
+    <!-- 6. Edit Team Name Modal -->
+    <div id="modal-edit-team" class="modal-panel hidden w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-[#16161b] border border-white/10 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Rename Squad</h3>
+        <button data-close-modal type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-edit-team" class="space-y-3">
+        <input id="input-team-name" type="text" maxlength="32" class="w-full rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400" required />
+        <button type="submit" class="w-full py-3 rounded-2xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-sm transition">
+          Save Name
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 max-w-sm w-[92%]">
+    <div class="rounded-2xl bg-zinc-900/95 border border-lime-400/40 shadow-2xl px-4 py-3 flex items-center gap-2.5 backdrop-blur-xl">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-lime-400 shrink-0"></i>
+      <span id="toast-msg" class="text-xs font-semibold text-white">Saved!</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'pushup_2027_state_v1';
+      const TOTAL_YEAR_BASE = 66795; // 365 * 366 / 2
+      const AVATAR_COLORS = ['#a3e635', '#38bdf8', '#f472b6', '#fbbf24', '#a78bfa', '#34d399', '#fb923c'];
+
+      // ---------- Date Helpers ----------
+      function dayToDate2027(day) {
+        const d = new Date(2027, 0, day);
+        return d;
+      }
+
+      function formatDateShort(day) {
+        return dayToDate2027(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatDateLong(day) {
+        return dayToDate2027(day).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function getRealDayOf2027() {
+        const now = new Date();
+        if (now.getFullYear() === 2027) {
+          const start = new Date(2027, 0, 1);
+          const diff = Math.floor((now - start) / 86400000) + 1;
+          return Math.max(1, Math.min(365, diff));
+        }
+        return null;
+      }
+
+      function getDaysUntil2027() {
+        const now = new Date();
+        const start = new Date(2027, 0, 1);
+        const diff = Math.ceil((start - now) / 86400000);
+        return diff > 0 ? diff : 0;
+      }
+
+      function getInitials(name) {
+        const parts = (name || '?').trim().split(/\s+/);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return parts[0].slice(0, 2).toUpperCase();
+      }
+
+      // ---------- Default / Demo State ----------
+      function createDefaultDemoState() {
+        const realDay = getRealDayOf2027();
+        const startDay = realDay || 5;
+        return {
+          isDemo: !realDay,
+          teamName: '2027 Pushup Pact',
+          teamCode: 'PACT-2027-X5',
+          penaltyMode: 'full', // 'full' | 'split'
+          activeDay: startDay,
+          members: [
+            { id: 'me', name: 'You', color: '#a3e635', isMe: true },
+            { id: 'm_alex', name: 'Alex', color: '#38bdf8', isMe: false },
+            { id: 'm_jordan', name: 'Jordan', color: '#f472b6', isMe: false }
+          ],
+          // Sample Days 1-4 completed, Day 5 Alex missed -> You & Jordan owe 10 total!
+          missed: {
+            '5': ['m_alex']
+          },
+          logs: [
+            { id: 'l1', memberId: 'me', day: 1, reps: 1, avgRepSec: 1.7, totalSec: 1.7, method: 'camera', ts: Date.now() - 86400000 * 4 },
+            { id: 'l2', memberId: 'm_alex', day: 1, reps: 1, avgRepSec: 1.9, totalSec: 1.9, method: 'camera', ts: Date.now() - 86400000 * 4 },
+            { id: 'l3', memberId: 'm_jordan', day: 1, reps: 1, avgRepSec: 1.6, totalSec: 1.6, method: 'tap', ts: Date.now() - 86400000 * 4 },
+            { id: 'l4', memberId: 'me', day: 2, reps: 2, avgRepSec: 1.8, totalSec: 3.6, method: 'camera', ts: Date.now() - 86400000 * 3 },
+            { id: 'l5', memberId: 'm_alex', day: 2, reps: 2, avgRepSec: 2.1, totalSec: 4.2, method: 'camera', ts: Date.now() - 86400000 * 3 },
+            { id: 'l6', memberId: 'm_jordan', day: 2, reps: 2, avgRepSec: 1.7, totalSec: 3.4, method: 'camera', ts: Date.now() - 86400000 * 3 },
+            { id: 'l7', memberId: 'me', day: 3, reps: 3, avgRepSec: 1.75, totalSec: 5.25, method: 'camera', ts: Date.now() - 86400000 * 2 },
+            { id: 'l8', memberId: 'm_alex', day: 3, reps: 3, avgRepSec: 2.0, totalSec: 6.0, method: 'manual', ts: Date.now() - 86400000 * 2 },
+            { id: 'l9', memberId: 'm_jordan', day: 3, reps: 3, avgRepSec: 1.65, totalSec: 4.95, method: 'camera', ts: Date.now() - 86400000 * 2 },
+            { id: 'l10', memberId: 'me', day: 4, reps: 4, avgRepSec: 1.82, totalSec: 7.28, method: 'camera', ts: Date.now() - 86400000 },
+            { id: 'l11', memberId: 'm_alex', day: 4, reps: 4, avgRepSec: 2.05, totalSec: 8.2, method: 'camera', ts: Date.now() - 86400000 },
+            { id: 'l12', memberId: 'm_jordan', day: 4, reps: 4, avgRepSec: 1.68, totalSec: 6.72, method: 'camera', ts: Date.now() - 86400000 },
+            { id: 'l13', memberId: 'm_jordan', day: 5, reps: 10, avgRepSec: 1.72, totalSec: 17.2, method: 'camera', ts: Date.now() - 3600000 }
+          ],
+          reminders: {
+            enabled: true,
+            intervalHours: 3,
+            startHour: 9,
+            endHour: 22,
+            muteWhenDone: true,
+            lastSent: 0
+          }
+        };
+      }
+
+      function createCleanState() {
+        return {
+          isDemo: false,
+          teamName: state.teamName || '2027 Pushup Pact',
+          teamCode: state.teamCode || ('PACT-2027-' + Math.random().toString(36).slice(2, 5).toUpperCase()),
+          penaltyMode: state.penaltyMode || 'full',
+          activeDay: getRealDayOf2027() || 1,
+          members: state.members && state.members.length ? state.members : [{ id: 'me', name: 'You', color: '#a3e635', isMe: true }],
+          missed: {},
+          logs: [],
+          reminders: state.reminders || { enabled: true, intervalHours: 3, startHour: 9, endHour: 22, muteWhenDone: true, lastSent: 0 }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.members) && parsed.members.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createDefaultDemoState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let currentTab = 'today';
+
+      // ---------- Check URL Hash for Team Invite ----------
+      function checkInviteHash() {
+        try {
+          const hash = window.location.hash || '';
+          if (hash.startsWith('#join=')) {
+            const encoded = decodeURIComponent(hash.slice(6));
+            const data = JSON.parse(atob(encoded));
+            if (data && data.teamName && Array.isArray(data.members)) {
+              state.teamName = data.teamName;
+              state.teamCode = data.teamCode || state.teamCode;
+              state.penaltyMode = data.penaltyMode || 'full';
+              const existingNames = new Set(state.members.map(m => m.name.toLowerCase()));
+              data.members.forEach((m, idx) => {
+                if (!existingNames.has(m.name.toLowerCase())) {
+                  state.members.push({
+                    id: 'm_' + Date.now() + '_' + idx,
+                    name: m.name,
+                    color: m.color || AVATAR_COLORS[state.members.length % AVATAR_COLORS.length],
+                    isMe: false
+                  });
+                }
+              });
+              saveState();
+              window.location.hash = '';
+              showToast('Joined team "' + data.teamName + '"!');
+            }
+          }
+        } catch (e) {}
+      }
+
+      // ---------- Core Accountability Math ----------
+      function getMemberDaySummary(memberId, day) {
+        const dayKey = String(day);
+        const missedList = state.missed[dayKey] || [];
+        const isMissed = missedList.includes(memberId);
+        const baseQuota = day;
+
+        let penaltyOwed = 0;
+        const penaltySources = [];
+
+        if (!isMissed) {
+          const othersMissed = missedList.filter(id => id !== memberId);
+          if (othersMissed.length > 0) {
+            if (state.penaltyMode === 'split') {
+              const activeCount = Math.max(1, state.members.length - missedList.length);
+              penaltyOwed = Math.ceil((othersMissed.length * day) / activeCount);
+            } else {
+              penaltyOwed = othersMissed.length * day;
+            }
+            othersMissed.forEach(oid => {
+              const m = state.members.find(x => x.id === oid);
+              if (m) penaltySources.push(m.name);
+            });
+          }
+        }
+
+        const totalTarget = baseQuota + penaltyOwed;
+        const memberLogs = state.logs.filter(l => l.memberId === memberId && l.day === day);
+        const doneReps = memberLogs.reduce((sum, l) => sum + l.reps, 0);
+        const remaining = isMissed ? 0 : Math.max(0, totalTarget - doneReps);
+
+        let status = 'pending';
+        if (isMissed) status = 'missed';
+        else if (doneReps >= totalTarget) status = 'done';
+        else if (doneReps > 0) status = 'partial';
+
+        return {
+          baseQuota,
+          penaltyOwed,
+          penaltySources,
+          totalTarget,
+          doneReps,
+          remaining,
+          isMissed,
+          status
+        };
+      }
+
+      function computeAllMemberStats() {
+        return state.members.map(m => {
+          const mLogs = state.logs.filter(l => l.memberId === m.id);
+          let totalReps = 0;
+          let baseReps = 0;
+          let penaltyReps = 0;
+          let totalSec = 0;
+          let fastestRep = Infinity;
+
+          // Group by day to accurately attribute base vs penalty reps
+          const repsByDay = {};
+          mLogs.forEach(l => {
+            totalReps += l.reps;
+            totalSec += (l.totalSec || (l.reps * (l.avgRepSec || 1.8)));
+            if (l.avgRepSec && l.avgRepSec < fastestRep) fastestRep = l.avgRepSec;
+            repsByDay[l.day] = (repsByDay[l.day] || 0) + l.reps;
+          });
+
+          Object.keys(repsByDay).forEach(dStr => {
+            const d = Number(dStr);
+            const done = repsByDay[dStr];
+            const b = Math.min(done, d);
+            const p = Math.max(0, done - d);
+            baseReps += b;
+            penaltyReps += p;
+          });
+
+          const avgRepSec = totalReps > 0 ? totalSec / totalReps : 0;
+
+          let missedDays = 0;
+          Object.keys(state.missed).forEach(dStr => {
+            if ((state.missed[dStr] || []).includes(m.id)) missedDays++;
+          });
+
+          // Streak ending at activeDay (or activeDay - 1)
+          let streak = 0;
+          for (let d = state.activeDay; d >= 1; d--) {
+            const sum = getMemberDaySummary(m.id, d);
+            if (sum.status === 'done') {
+              streak++;
+            } else if (d === state.activeDay && sum.status !== 'missed') {
+              continue; // Today still in progress doesn't break yesterday's streak
+            } else {
+              break;
+            }
+          }
+
+          return {
+            member: m,
+            totalReps,
+            baseReps,
+            penaltyReps,
+            avgRepSec,
+            fastestRep: fastestRep === Infinity ? 0 : fastestRep,
+            totalSec,
+            missedDays,
+            streak
+          };
+        }).sort((a, b) => b.totalReps - a.totalReps);
+      }
+
+      // ---------- Audio Feedback (Web Audio API) ----------
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function playTone(freq, duration = 0.11, type = 'sine', vol = 0.15) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        msgEl.textContent = msg;
+        el.classList.remove('opacity-0', '-translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      // ---------- Modals ----------
+      function openModal(id) {
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+        document.querySelectorAll('.modal-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById(id);
+        if (panel) panel.classList.remove('hidden');
+      }
+
+      function closeModals() {
+        document.getElementById('modal-backdrop').classList.add('hidden');
+        document.querySelectorAll('.modal-panel').forEach(p => p.classList.add('hidden'));
+      }
+
+      // ---------- Tab Navigation ----------
+      function switchTab(tabName) {
+        currentTab = tabName;
+        ['today', 'camera', 'team', 'stats'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle('text-lime-400', isActive);
+          btn.classList.toggle('bg-lime-400/10', isActive);
+          btn.classList.toggle('text-zinc-400', !isActive);
+        });
+        if (tabName === 'stats') {
+          renderStats();
+        } else if (tabName === 'camera') {
+          updateCameraSessionUI();
+        } else if (tabName === 'team') {
+          renderTeam();
+        } else {
+          renderToday();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ---------- Render Header ----------
+      function renderHeader() {
+        document.getElementById('header-team-name').textContent = state.teamName;
+        document.getElementById('header-day-label').textContent = 'Day ' + state.activeDay;
+        document.getElementById('header-date-label').textContent = formatDateShort(state.activeDay);
+        document.getElementById('demo-badge').classList.toggle('hidden', !state.isDemo);
+        document.getElementById('reminder-active-dot').classList.toggle('hidden', !state.reminders.enabled);
+
+        const daysUntil = getDaysUntil2027();
+        const banner = document.getElementById('pre2027-banner');
+        if (daysUntil > 0 && state.isDemo) {
+          banner.classList.remove('hidden');
+          document.getElementById('pre2027-text').textContent =
+            '2027 kicks off in ' + daysUntil + ' day' + (daysUntil === 1 ? '' : 's') + '! Previewing Day ' + state.activeDay + ' with sample squad data.';
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // ---------- Render Today Tab ----------
+      function renderToday() {
+        const day = state.activeDay;
+        const me = state.members.find(m => m.isMe) || state.members[0];
+        const summary = getMemberDaySummary(me.id, day);
+
+        document.getElementById('today-date-pill').textContent = formatDateLong(day);
+        document.getElementById('today-done-count').textContent = summary.doneReps;
+        document.getElementById('today-target-count').textContent = summary.totalTarget;
+
+        // Status badge
+        const badge = document.getElementById('today-status-badge');
+        if (summary.status === 'done') {
+          badge.textContent = 'Completed';
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-400/20 text-lime-300 border border-lime-400/30';
+        } else if (summary.status === 'missed') {
+          badge.textContent = 'Missed';
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        } else {
+          badge.textContent = summary.remaining + ' Left';
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25';
+        }
+
+        // Breakdown chips
+        const breakdownEl = document.getElementById('today-quota-breakdown');
+        let chipsHtml = `<span class="px-2.5 py-1 rounded-lg bg-white/[0.06] text-zinc-300 font-semibold">Base: ${summary.baseQuota}</span>`;
+        if (summary.penaltyOwed > 0) {
+          chipsHtml += `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold">+${summary.penaltyOwed} Penalty (${summary.penaltySources.join(', ')})</span>`;
+        } else {
+          chipsHtml += `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-semibold">No penalty debt</span>`;
+        }
+        breakdownEl.innerHTML = chipsHtml;
+
+        // Progress ring
+        const pct = summary.totalTarget > 0 ? Math.min(100, Math.round((summary.doneReps / summary.totalTarget) * 100)) : 100;
+        const circumference = 263.89;
+        const offset = circumference - (pct / 100) * circumference;
+        const ringEl = document.getElementById('today-ring-progress');
+        ringEl.style.strokeDashoffset = offset;
+        ringEl.style.stroke = summary.status === 'missed' ? '#fb7185' : '#a3e635';
+        document.getElementById('today-pct-text').textContent = pct + '%';
+
+        // Penalty alert card
+        const missedIds = state.missed[String(day)] || [];
+        const alertCard = document.getElementById('penalty-alert-card');
+        if (missedIds.length > 0) {
+          const missedNames = missedIds.map(id => {
+            const m = state.members.find(x => x.id === id);
+            return m ? m.name : 'Teammate';
+          });
+          alertCard.classList.remove('hidden');
+          const modeDesc = state.penaltyMode === 'split'
+            ? `Their ${missedIds.length * day} missed pushups are split among the remaining squad.`
+            : `Everyone else owes +${missedIds.length * day} extra pushups today (${day + missedIds.length * day} total).`;
+          document.getElementById('penalty-alert-text').textContent =
+            `${missedNames.join(', ')} missed Day ${day}. ${modeDesc}`;
+        } else {
+          alertCard.classList.add('hidden');
+        }
+
+        // Team Check-in list
+        const teamList = document.getElementById('today-team-list');
+        teamList.innerHTML = state.members.map(m => {
+          const s = getMemberDaySummary(m.id, day);
+          const barPct = s.totalTarget > 0 ? Math.min(100, Math.round((s.doneReps / s.totalTarget) * 100)) : 0;
+          const statusColor = s.status === 'done' ? 'text-lime-400' : s.status === 'missed' ? 'text-rose-400' : 'text-zinc-400';
+          const statusLabel = s.status === 'done' ? 'Done' : s.status === 'missed' ? 'Missed' : `${s.doneReps}/${s.totalTarget}`;
+
+          return `
+            <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xs text-zinc-950 shrink-0" style="background:${m.color}">
+                  ${getInitials(m.name)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-bold text-white truncate">${escapeHtml(m.name)} ${m.isMe ? '<span class="text-[10px] font-semibold text-lime-400 ml-1">(You)</span>' : ''}</p>
+                    <span class="text-xs font-bold tabular-nums ${statusColor}">${statusLabel}</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-zinc-800 mt-1.5 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300" style="width:${s.status === 'missed' ? 100 : barPct}%; background:${s.status === 'missed' ? '#fb7185' : m.color}"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${s.status !== 'done' ? `
+                  <button data-action="complete-member" data-id="${m.id}" type="button" class="px-2.5 py-1.5 rounded-xl bg-lime-400/15 hover:bg-lime-400/25 border border-lime-400/30 text-lime-300 text-[11px] font-bold transition">
+                    Mark Done
+                  </button>` : ''}
+                <button data-action="toggle-miss" data-id="${m.id}" type="button" class="px-2.5 py-1.5 rounded-xl ${s.isMissed ? 'bg-rose-500 text-white' : 'bg-zinc-800 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 border border-white/10'} text-[11px] font-bold transition">
+                  ${s.isMissed ? 'Undo Miss' : 'Missed'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Snapshots
+        document.getElementById('snap-tomorrow').textContent = Math.min(365, day + 1);
+        const allStats = computeAllMemberStats();
+        const myStat = allStats.find(x => x.member.id === me.id);
+        document.getElementById('snap-streak').textContent = (myStat ? myStat.streak : 0) + 'd';
+      }
+
+      // ---------- Render Team Tab ----------
+      function renderTeam() {
+        document.getElementById('team-title-display').textContent = state.teamName;
+        document.getElementById('team-code-display').textContent = state.teamCode;
+        document.getElementById('roster-count').textContent = state.members.length;
+
+        // Build invite URL
+        const payload = {
+          teamName: state.teamName,
+          teamCode: state.teamCode,
+          penaltyMode: state.penaltyMode,
+          members: state.members.map(m => ({ name: m.name, color: m.color }))
+        };
+        const encoded = encodeURIComponent(btoa(JSON.stringify(payload)));
+        const baseUrl = window.location.href.startsWith('http')
+          ? window.location.href.split('#')[0]
+          : 'https://your-username.github.io/pushup-2027/';
+        document.getElementById('invite-link-input').value = `${baseUrl}#join=${encoded}`;
+
+        // Penalty mode radios
+        document.querySelectorAll('input[name="penaltyMode"]').forEach(r => {
+          r.checked = r.value === state.penaltyMode;
+        });
+
+        // Roster list
+        const listEl = document.getElementById('team-roster-list');
+        listEl.innerHTML = state.members.map(m => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-900/80 border border-white/[0.07]">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs text-zinc-950" style="background:${m.color}">
+                ${getInitials(m.name)}
+              </div>
+              <div>
+                <p class="text-sm font-bold text-white">${escapeHtml(m.name)} ${m.isMe ? '<span class="text-[10px] text-lime-400 font-semibold">(Admin)</span>' : ''}</p>
+                <p class="text-[11px] text-zinc-400">${m.isMe ? 'Your account' : 'Team member'}</p>
+              </div>
+            </div>
+            ${!m.isMe ? `
+              <button data-action="remove-member" data-id="${m.id}" type="button" class="p-2 rounded-xl text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition" aria-label="Remove ${escapeHtml(m.name)}">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>` : ''}
+          </div>
+        `).join('');
+
+        populateMemberSelects();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function populateMemberSelects() {
+        const selects = [
+          document.getElementById('cam-member-select'),
+          document.getElementById('ql-member')
+        ];
+        selects.forEach(sel => {
+          if (!sel) return;
+          const prev = sel.value;
+          sel.innerHTML = state.members.map(m =>
+            `<option value="${m.id}">${escapeHtml(m.name)}${m.isMe ? ' (You)' : ''}</option>`
+          ).join('');
+          if (state.members.some(m => m.id === prev)) sel.value = prev;
+        });
+
+        const filterSel = document.getElementById('log-filter-member');
+        if (filterSel) {
+          const prev = filterSel.value;
+          filterSel.innerHTML = '<option value="all">All Members</option>' +
+            state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+          if (prev === 'all' || state.members.some(m => m.id === prev)) filterSel.value = prev;
+        }
+      }
+
+      // ---------- Render Stats Tab & Charts ----------
+      let chartPerson = null;
+      let chartDaily = null;
+
+      function renderStats() {
+        const stats = computeAllMemberStats();
+        const me = state.members.find(m => m.isMe) || state.members[0];
+        const myStat = stats.find(s => s.member.id === me.id) || { totalReps: 0 };
+
+        const teamTotal = stats.reduce((sum, s) => sum + s.totalReps, 0);
+        const totalSecAll = stats.reduce((sum, s) => sum + s.totalSec, 0);
+        const teamAvgRep = teamTotal > 0 ? (totalSecAll / teamTotal) : 0;
+        const totalPenalty = stats.reduce((sum, s) => sum + s.penaltyReps, 0);
+
+        document.getElementById('stat-team-total').textContent = teamTotal.toLocaleString();
+        document.getElementById('stat-my-total').textContent = myStat.totalReps.toLocaleString();
+        const yearPct = (myStat.totalReps / TOTAL_YEAR_BASE) * 100;
+        document.getElementById('stat-my-pct-year').textContent = yearPct.toFixed(2) + '% of 66,795';
+        document.getElementById('stat-team-avg-rep').textContent = teamAvgRep > 0 ? teamAvgRep.toFixed(2) + 's' : '—';
+        document.getElementById('stat-penalty-total').textContent = totalPenalty.toLocaleString();
+
+        document.getElementById('stat-year-progress-label').textContent =
+          `${myStat.totalReps.toLocaleString()} / ${TOTAL_YEAR_BASE.toLocaleString()}`;
+        document.getElementById('stat-year-progress-bar').style.width = Math.min(100, Math.max(yearPct, myStat.totalReps > 0 ? 1.5 : 0)) + '%';
+
+        // Leaderboard Table
+        const tbody = document.getElementById('stats-leaderboard-body');
+        tbody.innerHTML = stats.map((s, idx) => {
+          const mins = Math.floor(s.totalSec / 60);
+          const secs = Math.round(s.totalSec % 60);
+          const timeStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+          return `
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-3 pr-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xs font-bold text-zinc-500 w-4 tabular-nums">#${idx + 1}</span>
+                  <div class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-[10px] text-zinc-950 shrink-0" style="background:${s.member.color}">
+                    ${getInitials(s.member.name)}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-bold text-white text-xs sm:text-sm truncate">${escapeHtml(s.member.name)}</p>
+                    ${s.penaltyReps > 0 ? `<p class="text-[10px] text-rose-300">+${s.penaltyReps} penalty covered</p>` : ''}
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-2 text-right font-extrabold text-lime-400 tabular-nums">${s.totalReps.toLocaleString()}</td>
+              <td class="py-3 px-2 text-right font-semibold text-cyan-300 tabular-nums">${s.avgRepSec > 0 ? s.avgRepSec.toFixed(2) + 's' : '—'}</td>
+              <td class="py-3 px-2 text-right text-zinc-300 tabular-nums">${s.fastestRep > 0 ? s.fastestRep.toFixed(2) + 's' : '—'}</td>
+              <td class="py-3 px-2 text-right text-zinc-400 tabular-nums">${s.totalSec > 0 ? timeStr : '—'}</td>
+              <td class="py-3 pl-2 text-right font-bold tabular-nums ${s.missedDays > 0 ? 'text-rose-400' : 'text-zinc-500'}">${s.missedDays}</td>
+            </tr>
+          `;
+        }).join('');
+
+        renderStatsCharts(stats);
+        renderWorkoutLog();
+      }
+
+      function renderStatsCharts(stats) {
+        if (typeof Chart === 'undefined') return;
+
+        // Chart 1: Push-Ups by Person (Stacked Base + Penalty)
+        const ctx1 = document.getElementById('chart-by-person').getContext('2d');
+        if (chartPerson) chartPerson.destroy();
+        chartPerson = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: stats.map(s => s.member.name),
+            datasets: [
+              {
+                label: 'Base Reps',
+                data: stats.map(s => s.baseReps),
+                backgroundColor: '#a3e635',
+                borderRadius: 6
+              },
+              {
+                label: 'Penalty Reps',
+                data: stats.map(s => s.penaltyReps),
+                backgroundColor: '#fb7185',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } }
+              }
+            },
+            scales: {
+              x: { stacked: true, ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, ticks: { color: '#71717a', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+            }
+          }
+        });
+
+        // Chart 2: Daily Volume & Avg Pace (last 7 active days up to activeDay)
+        const endDay = Math.max(state.activeDay, ...state.logs.map(l => l.day), 1);
+        const startDay = Math.max(1, endDay - 6);
+        const days = [];
+        const dailyReps = [];
+        const dailyPace = [];
+
+        for (let d = startDay; d <= endDay; d++) {
+          days.push('Day ' + d);
+          const dLogs = state.logs.filter(l => l.day === d);
+          const reps = dLogs.reduce((s, l) => s + l.reps, 0);
+          const sec = dLogs.reduce((s, l) => s + (l.totalSec || l.reps * (l.avgRepSec || 1.8)), 0);
+          dailyReps.push(reps);
+          dailyPace.push(reps > 0 ? Number((sec / reps).toFixed(2)) : null);
+        }
+
+        const ctx2 = document.getElementById('chart-daily-trend').getContext('2d');
+        if (chartDaily) chartDaily.destroy();
+        chartDaily = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: days,
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Team Reps',
+                data: dailyReps,
+                backgroundColor: 'rgba(163, 230, 53, 0.75)',
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                type: 'line',
+                label: 'Avg s/rep',
+                data: dailyPace,
+                borderColor: '#38bdf8',
+                backgroundColor: '#38bdf8',
+                tension: 0.35,
+                spanGaps: true,
+                pointRadius: 3,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 11 } }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { display: false } },
+              y: { beginAtZero: true, position: 'left', ticks: { color: '#71717a', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+              y1: { beginAtZero: true, position: 'right', ticks: { color: '#38bdf8', font: { size: 11 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      function renderWorkoutLog() {
+        const filter = document.getElementById('log-filter-member').value;
+        const filtered = state.logs
+          .filter(l => filter === 'all' || l.memberId === filter)
+          .slice()
+          .sort((a, b) => b.ts - a.ts);
+
+        const listEl = document.getElementById('stats-log-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">No sets logged yet. Hit the Camera tab to record your first set!</p>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(l => {
+          const m = state.members.find(x => x.id === l.memberId) || { name: 'Unknown', color: '#71717a' };
+          const methodBadge = l.method === 'camera' ? 'Camera CV' : l.method === 'tap' ? 'Nose-Tap' : 'Manual';
+          return `
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-900/75 border border-white/[0.06]">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-[10px] text-zinc-950 shrink-0" style="background:${m.color}">
+                  ${getInitials(m.name)}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">
+                    ${escapeHtml(m.name)} · <span class="text-lime-400">${l.reps} reps</span>
+                  </p>
+                  <p class="text-[11px] text-zinc-400">
+                    Day ${l.day} · ${(l.avgRepSec || 0).toFixed(2)}s/rep · ${methodBadge}
+                  </p>
+                </div>
+              </div>
+              <button data-action="delete-log" data-id="${l.id}" type="button" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition" aria-label="Delete log">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- Camera Push-Up Tracker Engine ----------
+      let camStream = null;
+      let camRafId = null;
+      let camFacing = 'user';
+      let camMode = 'camera'; // 'camera' | 'tap'
+
+      let sessionReps = 0;
+      let sessionRepTimes = []; // seconds per rep
+      let lastRepTs = 0;
+
+      // CV State
+      let baselineLuma = null;
+      let cvPhase = 'UP'; // 'UP' | 'DOWN'
+      let downEnteredTs = 0;
+      let lastPhaseChangeTs = 0;
+      let smoothDepth = 0;
+
+      function updateCameraSessionUI() {
+        const memberId = document.getElementById('cam-member-select').value || (state.members[0] && state.members[0].id);
+        const summary = getMemberDaySummary(memberId, state.activeDay);
+        const rem = Math.max(0, summary.remaining - sessionReps);
+
+        document.getElementById('sess-reps').textContent = sessionReps;
+        document.getElementById('cam-hud-reps').textContent = sessionReps;
+        document.getElementById('tap-pad-count').textContent = sessionReps;
+        document.getElementById('sess-remaining').textContent = rem;
+
+        const avg = sessionRepTimes.length > 0
+          ? sessionRepTimes.reduce((a, b) => a + b, 0) / sessionRepTimes.length
+          : 0;
+        document.getElementById('sess-avg').textContent = avg.toFixed(2) + 's';
+        document.getElementById('cam-hud-pace').textContent = avg.toFixed(2);
+        document.getElementById('btn-save-session').disabled = sessionReps === 0;
+      }
+
+      function registerRep(source) {
+        const now = performance.now();
+        let repDur = 1.8;
+        if (lastRepTs > 0) {
+          const delta = (now - lastRepTs) / 1000;
+          repDur = Math.max(0.45, Math.min(12.0, delta));
+        }
+        lastRepTs = now;
+        sessionReps++;
+        sessionRepTimes.push(repDur);
+
+        playTone(880, 0.12, 'sine', 0.18);
+        const reticle = document.getElementById('cam-reticle');
+        if (reticle) {
+          reticle.classList.remove('pulse-ring');
+          void reticle.offsetWidth;
+          reticle.classList.add('pulse-ring');
+        }
+        updateCameraSessionUI();
+      }
+
+      async function startCamera() {
+        stopCamera();
+        const statusMsg = document.getElementById('cam-status-msg');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          statusMsg.textContent = 'Camera API unavailable in this preview. Use Floor Nose-Tap or Test Rep (+1) below!';
+          showToast('Camera unavailable here — try Floor Nose-Tap or Test Rep');
+          return;
+        }
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: camFacing, width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: false
+          });
+          const video = document.getElementById('cam-video');
+          video.srcObject = camStream;
+          await video.play();
+
+          video.classList.remove('hidden');
+          document.getElementById('cam-idle-ui').classList.add('hidden');
+          document.getElementById('cam-hud').classList.remove('hidden');
+          document.getElementById('btn-stop-cam').classList.remove('hidden');
+          document.getElementById('btn-flip-cam').classList.remove('hidden');
+          document.getElementById('btn-calibrate-cam').classList.remove('hidden');
+
+          baselineLuma = null;
+          cvPhase = 'UP';
+          smoothDepth = 0;
+          runCameraLoop();
+          showToast('Camera active — place phone under chest!');
+        } catch (err) {
+          statusMsg.textContent = 'Camera permission denied or unavailable. Use Floor Nose-Tap mode or Test Rep (+1) to track!';
+          showToast('Camera blocked — switched to fallback ready');
+        }
+      }
+
+      function stopCamera() {
+        if (camRafId) {
+          cancelAnimationFrame(camRafId);
+          camRafId = null;
+        }
+        if (camStream) {
+          camStream.getTracks().forEach(t => t.stop());
+          camStream = null;
+        }
+        const video = document.getElementById('cam-video');
+        if (video) {
+          video.srcObject = null;
+          video.classList.add('hidden');
+        }
+        document.getElementById('cam-idle-ui').classList.remove('hidden');
+        document.getElementById('cam-hud').classList.add('hidden');
+        document.getElementById('btn-stop-cam').classList.add('hidden');
+        document.getElementById('btn-flip-cam').classList.add('hidden');
+        document.getElementById('btn-calibrate-cam').classList.add('hidden');
+      }
+
+      function runCameraLoop() {
+        const video = document.getElementById('cam-video');
+        const proc = document.getElementById('cam-proc');
+        const pCtx = proc.getContext('2d', { willReadFrequently: true });
+
+        function tick() {
+          if (!camStream || video.readyState < 2) {
+            camRafId = requestAnimationFrame(tick);
+            return;
+          }
+
+          // Sample center 50% ROI into 48x48 buffer
+          const vw = video.videoWidth || 320;
+          const vh = video.videoHeight || 240;
+          const sx = vw * 0.25;
+          const sy = vh * 0.25;
+          const sw = vw * 0.5;
+          const sh = vh * 0.5;
+          pCtx.drawImage(video, sx, sy, sw, sh, 0, 0, 48, 48);
+          const data = pCtx.getImageData(0, 0, 48, 48).data;
+
+          let lumaSum = 0;
+          const pxCount = 48 * 48;
+          for (let i = 0; i < data.length; i += 4) {
+            lumaSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          }
+          const avgLuma = lumaSum / pxCount;
+
+          if (baselineLuma === null) {
+            baselineLuma = avgLuma;
+          } else if (cvPhase === 'UP') {
+            // Gently adapt UP baseline to ambient lighting changes
+            baselineLuma = baselineLuma * 0.985 + avgLuma * 0.015;
+          }
+
+          const invert = document.getElementById('chk-invert-light').checked;
+          const rawDelta = invert ? (avgLuma - baselineLuma) : (baselineLuma - avgLuma);
+          const normDepth = Math.max(0, Math.min(1, rawDelta / Math.max(25, baselineLuma * 0.65)));
+          smoothDepth = smoothDepth * 0.65 + normDepth * 0.35;
+
+          const sens = Number(document.getElementById('cam-sensitivity').value); // 20..80
+          const downThresh = (100 - sens) / 100; // higher sensitivity = lower threshold
+          const upThresh = downThresh * 0.52;
+
+          document.getElementById('cam-threshold-mark').style.left = Math.round(downThresh * 100) + '%';
+          document.getElementById('cam-depth-bar').style.width = Math.round(smoothDepth * 100) + '%';
+          document.getElementById('cam-depth-pct').textContent = Math.round(smoothDepth * 100) + '%';
+
+          const now = performance.now();
+          const phaseLabel = document.getElementById('cam-phase-label');
+          const reticle = document.getElementById('cam-reticle');
+
+          if (cvPhase === 'UP' && smoothDepth >= downThresh && (now - lastPhaseChangeTs) > 260) {
+            cvPhase = 'DOWN';
+            downEnteredTs = now;
+            lastPhaseChangeTs = now;
+            phaseLabel.textContent = 'DOWN — PUSH UP!';
+            reticle.style.transform = 'scale(0.86)';
+            reticle.style.borderColor = '#38bdf8';
+            playTone(440, 0.08, 'sine', 0.1);
+          } else if (cvPhase === 'DOWN' && smoothDepth <= upThresh && (now - downEnteredTs) > 170) {
+            cvPhase = 'UP';
+            lastPhaseChangeTs = now;
+            phaseLabel.textContent = 'UP — REP COUNTED!';
+            reticle.style.transform = 'scale(1)';
+            reticle.style.borderColor = '#a3e635';
+            registerRep('camera');
+          }
+
+          camRafId = requestAnimationFrame(tick);
+        }
+
+        camRafId = requestAnimationFrame(tick);
+      }
+
+      // ---------- Reminders Engine ----------
+      function getReminderSlots() {
+        const { startHour, endHour, intervalHours } = state.reminders;
+        const slots = [];
+        for (let h = Number(startHour); h <= Number(endHour); h += Number(intervalHours)) {
+          const ampm = h >= 12 ? 'PM' : 'AM';
+          const h12 = h % 12 === 0 ? 12 : h % 12;
+          slots.push(`${h12}:00 ${ampm}`);
+        }
+        return slots;
+      }
+
+      function renderRemindersModal() {
+        document.getElementById('rem-enabled').checked = state.reminders.enabled;
+        document.getElementById('rem-interval').value = String(state.reminders.intervalHours);
+        document.getElementById('rem-start').value = String(state.reminders.startHour);
+        document.getElementById('rem-end').value = String(state.reminders.endHour);
+        document.getElementById('rem-mute-done').checked = state.reminders.muteWhenDone;
+
+        const permEl = document.getElementById('rem-perm-status');
+        if (typeof Notification === 'undefined') {
+          permEl.textContent = 'In-app alerts active (pin to Home Screen for push)';
+        } else if (Notification.permission === 'granted') {
+          permEl.textContent = 'Notifications enabled on this device';
+        } else if (Notification.permission === 'denied') {
+          permEl.textContent = 'Notifications blocked in browser settings';
+        } else {
+          permEl.textContent = 'Tap toggle or Test Reminder to allow alerts';
+        }
+
+        const chips = getReminderSlots();
+        document.getElementById('rem-schedule-chips').innerHTML = chips.map(t =>
+          `<span class="px-2 py-1 rounded-lg bg-zinc-800 border border-white/10 text-[11px] font-semibold text-zinc-200 tabular-nums">${t}</span>`
+        ).join('');
+      }
+
+      function sendPushReminder(isTest = false) {
+        const me = state.members.find(m => m.isMe) || state.members[0];
+        const s = getMemberDaySummary(me.id, state.activeDay);
+        const body = s.remaining > 0
+          ? `Day ${state.activeDay}: You have ${s.remaining} pushup${s.remaining === 1 ? '' : 's'} left today${s.penaltyOwed > 0 ? ` (includes +${s.penaltyOwed} team debt!)` : ''}.`
+          : `Day ${state.activeDay} complete! Great work hitting ${s.totalTarget} pushups.`;
+
+        if (typeof Notification !== 'undefined') {
+          if (Notification.permission === 'granted') {
+            try { new Notification('Pushup 2027 Reminder', { body }); } catch (e) {}
+          } else if (Notification.permission === 'default' && isTest) {
+            Notification.requestPermission().then(p => {
+              renderRemindersModal();
+              if (p === 'granted') {
+                try { new Notification('Pushup 2027 Reminder', { body }); } catch (e) {}
+              }
+            }).catch(() => {});
+          }
+        }
+        playTone(660, 0.12, 'triangle', 0.14);
+        showToast(body);
+      }
+
+      function downloadRemindersICS() {
+        const slots = [];
+        for (let h = Number(state.reminders.startHour); h <= Number(state.reminders.endHour); h += Number(state.reminders.intervalHours)) {
+          slots.push(h);
+        }
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Pushup 2027//Team Tracker//EN',
+          'CALSCALE:GREGORIAN'
+        ];
+        slots.forEach((h, idx) => {
+          const hh = String(h).padStart(2, '0');
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:pushup2027-rem-${idx}@pushup2027.app`,
+            `DTSTART:20270101T${hh}0000`,
+            `DTEND:20270101T${hh}1000`,
+            'RRULE:FREQ=DAILY;COUNT=365',
+            `SUMMARY:Pushup 2027 Check-In (${state.teamName})`,
+            'DESCRIPTION:Knock out today\'s pushups so your squad doesn\'t inherit penalty debt!',
+            'BEGIN:VALARM',
+            'TRIGGER:PT0M',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:Time for your 2027 Pushups!',
+            'END:VALARM',
+            'END:VEVENT'
+          );
+        });
+        lines.push('END:VCALENDAR');
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pushup-2027-reminders.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Downloaded iOS Calendar reminders (.ics)');
+      }
+
+      // Periodic in-app reminder checker (every 60s)
+      setInterval(() => {
+        if (!state.reminders.enabled) return;
+        const now = new Date();
+        const h = now.getHours();
+        if (h < state.reminders.startHour || h > state.reminders.endHour) return;
+        const elapsedMs = Date.now() - (state.reminders.lastSent || 0);
+        if (elapsedMs < state.reminders.intervalHours * 3600 * 1000) return;
+
+        const me = state.members.find(m => m.isMe) || state.members[0];
+        const s = getMemberDaySummary(me.id, state.activeDay);
+        if (state.reminders.muteWhenDone && s.remaining === 0) return;
+
+        state.reminders.lastSent = Date.now();
+        saveState();
+        sendPushReminder(false);
+      }, 60000);
+
+      // ---------- Utility: Copy Text ----------
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Copy failed — select text manually');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      // ---------- Log Set Helper ----------
+      function addLog(memberId, day, reps, avgRepSec, method) {
+        if (!reps || reps <= 0) return;
+        const dayKey = String(day);
+        // If member was marked missed, clear their miss since they logged reps
+        if (state.missed[dayKey]) {
+          state.missed[dayKey] = state.missed[dayKey].filter(id => id !== memberId);
+          if (state.missed[dayKey].length === 0) delete state.missed[dayKey];
+        }
+
+        const before = getMemberDaySummary(memberId, day);
+        state.logs.push({
+          id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          memberId,
+          day,
+          reps: Number(reps),
+          avgRepSec: Number(avgRepSec) || 1.8,
+          totalSec: Number(reps) * (Number(avgRepSec) || 1.8),
+          method: method || 'manual',
+          ts: Date.now()
+        });
+        saveState();
+
+        const after = getMemberDaySummary(memberId, day);
+        if (before.status !== 'done' && after.status === 'done' && typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 }, colors: ['#a3e635', '#38bdf8', '#ffffff'] });
+        }
+        renderAll();
+      }
+
+      function renderAll() {
+        renderHeader();
+        populateMemberSelects();
+        if (currentTab === 'today') renderToday();
+        if (currentTab === 'camera') updateCameraSessionUI();
+        if (currentTab === 'team') renderTeam();
+        if (currentTab === 'stats') renderStats();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- Event Listeners ----------
+      // Bottom Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Header Day Nav
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        state.activeDay = Math.max(1, state.activeDay - 1);
+        saveState();
+        renderAll();
+      });
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        state.activeDay = Math.min(365, state.activeDay + 1);
+        saveState();
+        renderAll();
+      });
+
+      // Day Picker Modal
+      document.getElementById('btn-open-day-picker').addEventListener('click', () => {
+        const slider = document.getElementById('dp-slider');
+        slider.value = state.activeDay;
+        document.getElementById('dp-preview-day').textContent = 'Day ' + state.activeDay;
+        document.getElementById('dp-preview-date').textContent = formatDateLong(state.activeDay);
+        openModal('modal-day-picker');
+      });
+      document.getElementById('dp-slider').addEventListener('input', e => {
+        const d = Number(e.target.value);
+        document.getElementById('dp-preview-day').textContent = 'Day ' + d;
+        document.getElementById('dp-preview-date').textContent = formatDateLong(d);
+      });
+      document.querySelectorAll('[data-jump-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.jumpDay);
+          document.getElementById('dp-slider').value = d;
+          document.getElementById('dp-preview-day').textContent = 'Day ' + d;
+          document.getElementById('dp-preview-date').textContent = formatDateLong(d);
+        });
+      });
+      document.getElementById('btn-apply-day').addEventListener('click', () => {
+        state.activeDay = Number(document.getElementById('dp-slider').value);
+        saveState();
+        closeModals();
+        renderAll();
+      });
+
+      // Header Modals
+      document.getElementById('btn-open-reminders').addEventListener('click', () => {
+        renderRemindersModal();
+        openModal('modal-reminders');
+      });
+      document.getElementById('btn-open-install').addEventListener('click', () => openModal('modal-install'));
+
+      // Reset Demo Data
+      function resetToClean2027() {
+        state = createCleanState();
+        saveState();
+        closeModals();
+        renderAll();
+        showToast('Cleared demo data — ready for Day 1 of 2027!');
+      }
+      document.getElementById('btn-reset-clean').addEventListener('click', resetToClean2027);
+      document.getElementById('btn-reset-all-modal').addEventListener('click', resetToClean2027);
+
+      // Today Actions
+      document.getElementById('btn-launch-camera').addEventListener('click', () => switchTab('camera'));
+      document.getElementById('btn-goto-invite').addEventListener('click', () => switchTab('team'));
+      document.getElementById('btn-open-quick-log').addEventListener('click', () => {
+        populateMemberSelects();
+        const me = state.members.find(m => m.isMe) || state.members[0];
+        const sum = getMemberDaySummary(me.id, state.activeDay);
+        document.getElementById('ql-reps').value = sum.remaining > 0 ? sum.remaining : state.activeDay;
+        openModal('modal-quick-log');
+      });
+
+      document.getElementById('form-quick-log').addEventListener('submit', e => {
+        e.preventDefault();
+        const memberId = document.getElementById('ql-member').value;
+        const reps = Number(document.getElementById('ql-reps').value);
+        const pace = Number(document.getElementById('ql-pace').value);
+        addLog(memberId, state.activeDay, reps, pace, 'manual');
+        closeModals();
+        showToast(`Logged ${reps} pushups!`);
+      });
+
+      // Delegated clicks for Today Team List
+      document.getElementById('today-team-list').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const dayKey = String(state.activeDay);
+
+        if (action === 'toggle-miss') {
+          if (!state.missed[dayKey]) state.missed[dayKey] = [];
+          if (state.missed[dayKey].includes(id)) {
+            state.missed[dayKey] = state.missed[dayKey].filter(x => x !== id);
+            if (state.missed[dayKey].length === 0) delete state.missed[dayKey];
+            showToast('Cleared missed status');
+          } else {
+            state.missed[dayKey].push(id);
+            const m = state.members.find(x => x.id === id);
+            showToast(`${m ? m.name : 'Member'} marked missed — debt added to team!`);
+          }
+          saveState();
+          renderAll();
+        } else if (action === 'complete-member') {
+          const s = getMemberDaySummary(id, state.activeDay);
+          const repsToAdd = s.remaining > 0 ? s.remaining : state.activeDay;
+          addLog(id, state.activeDay, repsToAdd, 1.8, 'manual');
+          showToast(`Logged ${repsToAdd} pushups!`);
+        }
+      });
+
+      // Camera Controls
+      document.getElementById('btn-mode-camera').addEventListener('click', () => {
+        camMode = 'camera';
+        document.getElementById('view-live-camera').classList.remove('hidden');
+        document.getElementById('view-nose-tap').classList.add('hidden');
+        document.getElementById('btn-mode-camera').className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-lime-400 text-zinc-950 transition';
+        document.getElementById('btn-mode-tap').className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 border border-white/10 hover:text-white transition';
+      });
+      document.getElementById('btn-mode-tap').addEventListener('click', () => {
+        camMode = 'tap';
+        stopCamera();
+        document.getElementById('view-live-camera').classList.add('hidden');
+        document.getElementById('view-nose-tap').classList.remove('hidden');
+        document.getElementById('btn-mode-tap').className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-lime-400 text-zinc-950 transition';
+        document.getElementById('btn-mode-camera').className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 border border-white/10 hover:text-white transition';
+      });
+
+      document.getElementById('btn-start-cam').addEventListener('click', startCamera);
+      document.getElementById('btn-stop-cam').addEventListener('click', stopCamera);
+      document.getElementById('btn-flip-cam').addEventListener('click', () => {
+        camFacing = camFacing === 'user' ? 'environment' : 'user';
+        startCamera();
+      });
+      document.getElementById('btn-calibrate-cam').addEventListener('click', () => {
+        baselineLuma = null;
+        showToast('Re-calibrated UP lighting baseline');
+      });
+      document.getElementById('btn-sim-rep').addEventListener('click', () => registerRep('camera'));
+      document.getElementById('btn-nose-pad').addEventListener('click', () => registerRep('tap'));
+      document.getElementById('cam-member-select').addEventListener('change', updateCameraSessionUI);
+
+      document.getElementById('btn-cam-sound').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById('btn-cam-sound');
+        btn.innerHTML = `<i data-lucide="${soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+        btn.classList.toggle('text-lime-400', soundEnabled);
+        btn.classList.toggle('text-zinc-500', !soundEnabled);
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btn-reset-session').addEventListener('click', () => {
+        sessionReps = 0;
+        sessionRepTimes = [];
+        lastRepTs = 0;
+        updateCameraSessionUI();
+      });
+
+      document.getElementById('btn-save-session').addEventListener('click', () => {
+        if (sessionReps === 0) return;
+        const memberId = document.getElementById('cam-member-select').value;
+        const avg = sessionRepTimes.length > 0
+          ? sessionRepTimes.reduce((a, b) => a + b, 0) / sessionRepTimes.length
+          : 1.8;
+        addLog(memberId, state.activeDay, sessionReps, Number(avg.toFixed(2)), camMode);
+        const logged = sessionReps;
+        sessionReps = 0;
+        sessionRepTimes = [];
+        lastRepTs = 0;
+        updateCameraSessionUI();
+        showToast(`Saved ${logged} pushups (${avg.toFixed(2)}s/rep)!`);
+      });
+
+      // Team Controls
+      document.getElementById('form-add-member').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('input-member-name');
+        const name = input.value.trim();
+        if (!name) return;
+        state.members.push({
+          id: 'm_' + Date.now(),
+          name,
+          color: AVATAR_COLORS[state.members.length % AVATAR_COLORS.length],
+          isMe: false
+        });
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast(`Added ${name} to the squad!`);
+      });
+
+      document.getElementById('team-roster-list').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action="remove-member"]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        state.members = state.members.filter(m => m.id !== id);
+        saveState();
+        renderAll();
+        showToast('Removed teammate');
+      });
+
+      document.querySelectorAll('input[name="penaltyMode"]').forEach(r => {
+        r.addEventListener('change', e => {
+          state.penaltyMode = e.target.value;
+          saveState();
+          renderAll();
+          showToast(`Penalty mode: ${state.penaltyMode === 'full' ? 'Full Debt' : 'Split Debt'}`);
+        });
+      });
+
+      document.getElementById('btn-edit-team-name').addEventListener('click', () => {
+        document.getElementById('input-team-name').value = state.teamName;
+        openModal('modal-edit-team');
+      });
+      document.getElementById('form-edit-team').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('input-team-name').value.trim();
+        if (name) {
+          state.teamName = name;
+          saveState();
+          closeModals();
+          renderAll();
+          showToast('Squad renamed!');
+        }
+      });
+
+      document.getElementById('btn-copy-link').addEventListener('click', () => {
+        const link = document.getElementById('invite-link-input').value;
+        copyText(link, 'Invite link copied!');
+      });
+
+      document.getElementById('btn-copy-msg').addEventListener('click', () => {
+        const link = document.getElementById('invite-link-input').value;
+        const msg = `Join "${state.teamName}" for the 2027 Pushup Challenge! Day X = X pushups (Jan 5 = 5, Dec 31 = 365). If you miss a day, the rest of the team has to do yours. Join here: ${link}`;
+        copyText(msg, 'Invite message copied!');
+      });
+
+      document.getElementById('btn-share-invite').addEventListener('click', () => {
+        const link = document.getElementById('invite-link-input').value;
+        const text = `Join "${state.teamName}" for the 2027 Pushup Challenge! Miss a day and the squad pays the debt.`;
+        if (navigator.share) {
+          navigator.share({ title: 'Pushup 2027 Invite', text, url: link }).catch(() => {});
+        } else {
+          copyText(`${text} ${link}`, 'Invite copied to clipboard!');
+        }
+      });
+
+      // Sync Export / Import
+      document.getElementById('btn-export-sync').addEventListener('click', () => {
+        const syncPayload = {
+          teamCode: state.teamCode,
+          members: state.members,
+          logs: state.logs,
+          missed: state.missed
+        };
+        const code = 'PUSHUP2027:' + btoa(JSON.stringify(syncPayload));
+        copyText(code, 'Sync code copied — paste in your group chat!');
+      });
+
+      document.getElementById('btn-open-import-sync').addEventListener('click', () => {
+        document.getElementById('input-sync-code').value = '';
+        openModal('modal-import-sync');
+      });
+
+      document.getElementById('btn-apply-sync').addEventListener('click', () => {
+        const raw = document.getElementById('input-sync-code').value.trim();
+        try {
+          const b64 = raw.startsWith('PUSHUP2027:') ? raw.slice(11) : raw;
+          const data = JSON.parse(atob(b64));
+          if (!data || !Array.isArray(data.logs)) throw new Error('Invalid');
+          const existingLogIds = new Set(state.logs.map(l => l.id));
+          let added = 0;
+          data.logs.forEach(l => {
+            if (!existingLogIds.has(l.id)) {
+              state.logs.push(l);
+              added++;
+            }
+          });
+          if (data.missed) {
+            Object.keys(data.missed).forEach(d => {
+              const cur = new Set(state.missed[d] || []);
+              (data.missed[d] || []).forEach(id => cur.add(id));
+              state.missed[d] = Array.from(cur);
+            });
+          }
+          saveState();
+          closeModals();
+          renderAll();
+          showToast(`Synced! Merged ${added} new set${added === 1 ? '' : 's'}.`);
+        } catch (e) {
+          showToast('Invalid sync code — please check and try again.');
+        }
+      });
+
+      // Reminders Modal Listeners
+      ['rem-enabled', 'rem-interval', 'rem-start', 'rem-end', 'rem-mute-done'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          state.reminders.enabled = document.getElementById('rem-enabled').checked;
+          state.reminders.intervalHours = Number(document.getElementById('rem-interval').value);
+          state.reminders.startHour = Number(document.getElementById('rem-start').value);
+          state.reminders.endHour = Number(document.getElementById('rem-end').value);
+          state.reminders.muteWhenDone = document.getElementById('rem-mute-done').checked;
+          saveState();
+          renderRemindersModal();
+          renderHeader();
+          if (state.reminders.enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+            Notification.requestPermission().then(() => renderRemindersModal()).catch(() => {});
+          }
+        });
+      });
+
+      document.getElementById('btn-test-reminder').addEventListener('click', () => sendPushReminder(true));
+      document.getElementById('btn-download-ics').addEventListener('click', downloadRemindersICS);
+
+      // Stats Log Filter & Delete
+      document.getElementById('log-filter-member').addEventListener('change', renderWorkoutLog);
+      document.getElementById('stats-log-list').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action="delete-log"]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        state.logs = state.logs.filter(l => l.id !== id);
+        saveState();
+        renderAll();
+        showToast('Deleted set from log');
+      });
+
+      // Modal Close Listeners
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', closeModals);
+      });
+      document.getElementById('modal-backdrop').addEventListener('click', e => {
+        if (e.target.id === 'modal-backdrop') closeModals();
+      });
+
+      // ---------- Init ----------
+      checkInviteHash();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
