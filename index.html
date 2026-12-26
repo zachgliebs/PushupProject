@@ -117,7 +117,6 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm font-extrabold tracking-tight text-white truncate">Pushup 2027</h1>
-            <span id="demo-badge" class="hidden text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/25">Demo</span>
           </div>
           <p id="header-team-name" class="text-[11px] text-zinc-400 truncate">2027 Pushup Pact</p>
         </div>
@@ -129,8 +128,8 @@
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
         <button id="btn-open-day-picker" type="button" class="px-2 py-0.5 text-center rounded-full hover:bg-white/5 transition">
-          <span id="header-day-label" class="text-xs font-bold text-lime-400 tabular-nums">Day 5</span>
-          <span class="text-[11px] text-zinc-400 hidden sm:inline"> · <span id="header-date-label">Jan 5, 2027</span></span>
+          <span id="header-day-label" class="text-xs font-bold text-lime-400 tabular-nums">Today</span>
+          <span class="text-[11px] text-zinc-400 hidden sm:inline"> · <span id="header-date-label">CST</span></span>
         </button>
         <button id="btn-next-day" type="button" aria-label="Next day" class="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition">
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -157,33 +156,33 @@
   <!-- Main Content Shell -->
   <main class="max-w-4xl mx-auto px-4 pt-4 pb-28">
 
-    <!-- Countdown Banner (shown if real date is before 2027) -->
-    <div id="pre2027-banner" class="hidden mb-4 rounded-2xl bg-gradient-to-r from-lime-400/10 via-zinc-900 to-zinc-900 border border-lime-400/25 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 text-xs">
-        <i data-lucide="calendar-clock" class="w-4 h-4 text-lime-400 shrink-0"></i>
-        <span id="pre2027-text" class="text-zinc-200">2027 starts in 6 days! Previewing Day 5 with sample data.</span>
-      </div>
-      <button id="btn-reset-clean" type="button" class="text-xs font-semibold text-lime-400 hover:text-lime-300 underline underline-offset-2">
-        Reset for Jan 1
-      </button>
-    </div>
-
     <!-- ==================== TAB 1: TODAY ==================== -->
     <section id="tab-today" class="space-y-4">
 
-      <!-- Hero Daily Quota Card -->
+      <!-- Hero Daily Card (Adapts cleanly between Pre-2027 Countdown & 2027 Challenge) -->
       <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5 sm:p-6 relative overflow-hidden">
         <div class="absolute -top-24 -right-24 w-56 h-56 rounded-full bg-lime-400/10 blur-3xl pointer-events-none"></div>
 
+        <!-- Live Midnight CST Reset Bar -->
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-white/[0.07]">
+          <div class="flex items-center gap-2">
+            <span id="today-date-pill" class="text-xs font-semibold text-zinc-300">Today (CST)</span>
+            <span id="today-status-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">Active</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900/90 border border-white/10 text-[11px] font-semibold text-zinc-300">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Resets in</span>
+            <span id="midnight-countdown-text" class="font-mono font-extrabold text-cyan-300 tabular-nums">--:--:--</span>
+            <span class="text-zinc-500">CST</span>
+          </div>
+        </div>
+
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
           <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span id="today-date-pill" class="text-xs font-semibold text-zinc-400">Tuesday, Jan 5, 2027</span>
-              <span id="today-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25">In Progress</span>
-            </div>
+            <p id="today-counter-label" class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Your Push-Ups Today (CST)</p>
             <div class="flex items-baseline gap-2.5 mt-1">
               <span id="today-done-count" class="text-5xl sm:text-6xl font-black tracking-tight text-white tabular-nums">0</span>
-              <span class="text-2xl font-bold text-zinc-500 tabular-nums">/ <span id="today-target-count" class="text-zinc-300">10</span></span>
+              <span id="today-target-wrap" class="text-2xl font-bold text-zinc-500 tabular-nums">/ <span id="today-target-count" class="text-zinc-300">1</span></span>
               <span class="text-sm font-medium text-zinc-400">pushups</span>
             </div>
             <div id="today-quota-breakdown" class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
@@ -191,8 +190,8 @@
             </div>
           </div>
 
-          <!-- Progress Ring -->
-          <div class="flex items-center gap-4 sm:flex-col sm:items-end">
+          <!-- Right Visual: 2027 Progress Ring (in 2027) OR Jan 1 Countdown Box (Pre-2027) -->
+          <div id="today-ring-wrap" class="flex items-center gap-4 sm:flex-col sm:items-end">
             <div class="relative w-24 h-24 shrink-0">
               <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.08)" stroke-width="10" fill="none" />
@@ -203,6 +202,12 @@
                 <span class="text-[10px] text-zinc-400 uppercase tracking-wider">Done</span>
               </div>
             </div>
+          </div>
+
+          <div id="preseason-kickoff-box" class="hidden rounded-2xl bg-zinc-900/90 border border-lime-400/25 px-4 py-3 text-left sm:text-right shrink-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-lime-400">2027 Starts In</p>
+            <p id="kickoff-countdown-text" class="text-xl sm:text-2xl font-black text-white font-mono tabular-nums mt-0.5">--d --h --m</p>
+            <p class="text-[10px] text-zinc-400 mt-0.5">Jan 1, 2027 · 12:00 AM CST</p>
           </div>
         </div>
 
@@ -219,7 +224,27 @@
         </div>
       </div>
 
-      <!-- Penalty Alert Banner (shown if someone missed today) -->
+      <!-- Pre-2027 Daily CST Leaderboard (Shown while counting down to Jan 1, 2027) -->
+      <div id="preseason-leaderboard-card" class="hidden rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+              Today's CST Leaderboard
+            </h2>
+            <p class="text-xs text-zinc-400">Most pushups today in Central Standard Time · Resets at midnight (<span id="lb-reset-timer" class="font-mono text-cyan-300 tabular-nums">--:--:--</span>)</p>
+          </div>
+          <button id="btn-goto-invite-pre" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 flex items-center gap-1.5 transition shrink-0">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5 text-lime-400"></i>
+            <span>Invite</span>
+          </button>
+        </div>
+        <div id="preseason-leaderboard-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Penalty Alert Banner (shown in 2027 if someone missed today) -->
       <div id="penalty-alert-card" class="hidden rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 flex items-start gap-3">
         <div class="w-9 h-9 rounded-xl bg-rose-500/20 flex items-center justify-center shrink-0 mt-0.5">
           <i data-lucide="flame" class="w-5 h-5 text-rose-400"></i>
@@ -230,8 +255,8 @@
         </div>
       </div>
 
-      <!-- Team Check-In Board for Active Day -->
-      <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
+      <!-- Team Check-In Board for 2027 Active Day -->
+      <div id="checkin-board-card" class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-bold text-white">Team Check-In</h2>
@@ -248,17 +273,17 @@
         </div>
       </div>
 
-      <!-- 2027 Escalation Snapshot -->
+      <!-- Daily Snapshot Cards -->
       <div class="grid grid-cols-3 gap-2.5">
         <div class="rounded-2xl bg-[#141418] border border-white/[0.08] p-3.5">
-          <p class="text-[11px] font-medium text-zinc-400">Tomorrow</p>
-          <p id="snap-tomorrow" class="text-xl font-extrabold text-white mt-0.5 tabular-nums">6</p>
-          <p class="text-[10px] text-zinc-500">base reps</p>
+          <p id="snap-1-label" class="text-[11px] font-medium text-zinc-400">Tomorrow</p>
+          <p id="snap-tomorrow" class="text-xl font-extrabold text-white mt-0.5 tabular-nums">1</p>
+          <p id="snap-1-sub" class="text-[10px] text-zinc-500">base reps</p>
         </div>
         <div class="rounded-2xl bg-[#141418] border border-white/[0.08] p-3.5">
-          <p class="text-[11px] font-medium text-zinc-400">Your Streak</p>
-          <p id="snap-streak" class="text-xl font-extrabold text-lime-400 mt-0.5 tabular-nums">4d</p>
-          <p class="text-[10px] text-zinc-500">days active</p>
+          <p id="snap-2-label" class="text-[11px] font-medium text-zinc-400">Your Streak</p>
+          <p id="snap-streak" class="text-xl font-extrabold text-lime-400 mt-0.5 tabular-nums">0d</p>
+          <p id="snap-2-sub" class="text-[10px] text-zinc-500">days active</p>
         </div>
         <div class="rounded-2xl bg-[#141418] border border-white/[0.08] p-3.5">
           <p class="text-[11px] font-medium text-zinc-400">2027 Goal</p>
@@ -412,8 +437,8 @@
               <p id="sess-avg" class="text-2xl font-black text-cyan-400 tabular-nums mt-0.5">0.00s</p>
             </div>
             <div class="rounded-2xl bg-zinc-900/90 border border-white/[0.07] p-3 text-center">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Remaining</p>
-              <p id="sess-remaining" class="text-2xl font-black text-white tabular-nums mt-0.5">10</p>
+              <p id="sess-remaining-label" class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Remaining</p>
+              <p id="sess-remaining" class="text-2xl font-black text-white tabular-nums mt-0.5">0</p>
             </div>
           </div>
 
@@ -849,7 +874,7 @@
       </ol>
       <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
         <button id="btn-reset-all-modal" type="button" class="text-xs font-semibold text-rose-400 hover:text-rose-300">
-          Clear Demo Data &amp; Start Fresh
+          Reset All Logs
         </button>
         <button data-close-modal type="button" class="px-4 py-2 rounded-xl bg-lime-400 text-zinc-950 font-bold text-xs">
           Got It
@@ -954,10 +979,68 @@
       const TOTAL_YEAR_BASE = 66795; // 365 * 366 / 2
       const AVATAR_COLORS = ['#a3e635', '#38bdf8', '#f472b6', '#fbbf24', '#a78bfa', '#34d399', '#fb923c'];
 
-      // ---------- Date Helpers ----------
+      // ---------- Central Standard Time (CST / America/Chicago) Helpers ----------
+      function getCSTParts(date = new Date()) {
+        const fmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/Chicago',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          hour12: false
+        });
+        const parts = {};
+        fmt.formatToParts(date).forEach(p => {
+          if (p.type !== 'literal') parts[p.type] = Number(p.value);
+        });
+        if (parts.hour === 24) parts.hour = 0;
+        return parts;
+      }
+
+      function getCSTDateKey(date = new Date()) {
+        const p = getCSTParts(date);
+        return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+      }
+
+      function getCSTDisplayDate(date = new Date()) {
+        return date.toLocaleDateString('en-US', {
+          timeZone: 'America/Chicago',
+          weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+        });
+      }
+
+      function getCSTShortDate(date = new Date()) {
+        return date.toLocaleDateString('en-US', {
+          timeZone: 'America/Chicago',
+          month: 'short', day: 'numeric'
+        });
+      }
+
+      function getTimeUntilMidnightCST() {
+        const p = getCSTParts();
+        const secPassed = p.hour * 3600 + p.minute * 60 + p.second;
+        const secLeft = Math.max(0, 86400 - secPassed);
+        const h = Math.floor(secLeft / 3600);
+        const m = Math.floor((secLeft % 3600) / 60);
+        const s = secLeft % 60;
+        return {
+          secLeft,
+          formatted: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+        };
+      }
+
+      function getTimeUntil2027CST() {
+        // Jan 1, 2027 00:00:00 CST = 2027-01-01T06:00:00Z
+        const targetMs = Date.UTC(2027, 0, 1, 6, 0, 0);
+        const diffMs = Math.max(0, targetMs - Date.now());
+        const totalSec = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        return { days, hours, mins, secs, totalSec };
+      }
+
       function dayToDate2027(day) {
-        const d = new Date(2027, 0, day);
-        return d;
+        return new Date(2027, 0, day);
       }
 
       function formatDateShort(day) {
@@ -969,20 +1052,14 @@
       }
 
       function getRealDayOf2027() {
-        const now = new Date();
-        if (now.getFullYear() === 2027) {
-          const start = new Date(2027, 0, 1);
-          const diff = Math.floor((now - start) / 86400000) + 1;
+        const p = getCSTParts();
+        if (p.year === 2027) {
+          const utcToday = Date.UTC(2027, p.month - 1, p.day);
+          const utcStart = Date.UTC(2027, 0, 1);
+          const diff = Math.floor((utcToday - utcStart) / 86400000) + 1;
           return Math.max(1, Math.min(365, diff));
         }
         return null;
-      }
-
-      function getDaysUntil2027() {
-        const now = new Date();
-        const start = new Date(2027, 0, 1);
-        const diff = Math.ceil((start - now) / 86400000);
-        return diff > 0 ? diff : 0;
       }
 
       function getInitials(name) {
@@ -991,16 +1068,15 @@
         return parts[0].slice(0, 2).toUpperCase();
       }
 
-      // ---------- Default / Demo State ----------
+      // ---------- Initial State (Always Opens to Current CST Day) ----------
       function createDefaultDemoState() {
         const realDay = getRealDayOf2027();
-        const startDay = realDay || 5;
         return {
-          isDemo: !realDay,
+          isDemo: false,
           teamName: '2027 Pushup Pact',
-          teamCode: 'PACT-2027-X5',
-          penaltyMode: 'full', // 'full' | 'split'
-          activeDay: startDay,
+          teamCode: 'PACT-2027',
+          penaltyMode: 'full',
+          activeDay: realDay || 0,
           claimedMemberId: null,
           appliedInviteToken: null,
           members: [
@@ -1008,25 +1084,8 @@
             { id: 'm_alex', name: 'Alex', color: '#38bdf8' },
             { id: 'm_jordan', name: 'Jordan', color: '#f472b6' }
           ],
-          // Sample Days 1-4 completed, Day 5 Alex missed -> You & Jordan owe 10 total!
-          missed: {
-            '5': ['m_alex']
-          },
-          logs: [
-            { id: 'l1', memberId: 'me', day: 1, reps: 1, avgRepSec: 1.7, totalSec: 1.7, method: 'camera', ts: Date.now() - 86400000 * 4 },
-            { id: 'l2', memberId: 'm_alex', day: 1, reps: 1, avgRepSec: 1.9, totalSec: 1.9, method: 'camera', ts: Date.now() - 86400000 * 4 },
-            { id: 'l3', memberId: 'm_jordan', day: 1, reps: 1, avgRepSec: 1.6, totalSec: 1.6, method: 'tap', ts: Date.now() - 86400000 * 4 },
-            { id: 'l4', memberId: 'me', day: 2, reps: 2, avgRepSec: 1.8, totalSec: 3.6, method: 'camera', ts: Date.now() - 86400000 * 3 },
-            { id: 'l5', memberId: 'm_alex', day: 2, reps: 2, avgRepSec: 2.1, totalSec: 4.2, method: 'camera', ts: Date.now() - 86400000 * 3 },
-            { id: 'l6', memberId: 'm_jordan', day: 2, reps: 2, avgRepSec: 1.7, totalSec: 3.4, method: 'camera', ts: Date.now() - 86400000 * 3 },
-            { id: 'l7', memberId: 'me', day: 3, reps: 3, avgRepSec: 1.75, totalSec: 5.25, method: 'camera', ts: Date.now() - 86400000 * 2 },
-            { id: 'l8', memberId: 'm_alex', day: 3, reps: 3, avgRepSec: 2.0, totalSec: 6.0, method: 'manual', ts: Date.now() - 86400000 * 2 },
-            { id: 'l9', memberId: 'm_jordan', day: 3, reps: 3, avgRepSec: 1.65, totalSec: 4.95, method: 'camera', ts: Date.now() - 86400000 * 2 },
-            { id: 'l10', memberId: 'me', day: 4, reps: 4, avgRepSec: 1.82, totalSec: 7.28, method: 'camera', ts: Date.now() - 86400000 },
-            { id: 'l11', memberId: 'm_alex', day: 4, reps: 4, avgRepSec: 2.05, totalSec: 8.2, method: 'camera', ts: Date.now() - 86400000 },
-            { id: 'l12', memberId: 'm_jordan', day: 4, reps: 4, avgRepSec: 1.68, totalSec: 6.72, method: 'camera', ts: Date.now() - 86400000 },
-            { id: 'l13', memberId: 'm_jordan', day: 5, reps: 10, avgRepSec: 1.72, totalSec: 17.2, method: 'camera', ts: Date.now() - 3600000 }
-          ],
+          missed: {},
+          logs: [],
           reminders: {
             enabled: true,
             intervalHours: 3,
@@ -1045,7 +1104,7 @@
           teamName: state.teamName || '2027 Pushup Pact',
           teamCode: state.teamCode || ('PACT-2027-' + Math.random().toString(36).slice(2, 5).toUpperCase()),
           penaltyMode: state.penaltyMode || 'full',
-          activeDay: getRealDayOf2027() || 1,
+          activeDay: getRealDayOf2027() || 0,
           claimedMemberId: members.some(m => m.id === state.claimedMemberId) ? state.claimedMemberId : null,
           appliedInviteToken: state.appliedInviteToken || null,
           members,
@@ -1065,6 +1124,12 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.members) && parsed.members.length > 0) {
+              if (parsed.isDemo) {
+                parsed.isDemo = false;
+                parsed.logs = [];
+                parsed.missed = {};
+              }
+              parsed.activeDay = getRealDayOf2027() || 0;
               return parsed;
             }
           }
@@ -1255,10 +1320,12 @@
           Object.keys(repsByDay).forEach(dStr => {
             const d = Number(dStr);
             const done = repsByDay[dStr];
-            const b = Math.min(done, d);
-            const p = Math.max(0, done - d);
-            baseReps += b;
-            penaltyReps += p;
+            if (d <= 0) {
+              baseReps += done;
+            } else {
+              baseReps += Math.min(done, d);
+              penaltyReps += Math.max(0, done - d);
+            }
           });
 
           const avgRepSec = totalReps > 0 ? totalSec / totalReps : 0;
@@ -1372,12 +1439,31 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      // ---------- Pre-Season CST Daily Helper ----------
+      function getMemberCSTDayTotal(memberId, dateKey) {
+        const dLogs = state.logs.filter(l => l.memberId === memberId && (l.dateKey || getCSTDateKey(new Date(l.ts))) === dateKey);
+        const reps = dLogs.reduce((s, l) => s + l.reps, 0);
+        const totalSec = dLogs.reduce((s, l) => s + (l.totalSec || l.reps * (l.avgRepSec || 1.8)), 0);
+        return { reps, avgRepSec: reps > 0 ? totalSec / reps : 0 };
+      }
+
       // ---------- Render Header ----------
       function renderHeader() {
         document.getElementById('header-team-name').textContent = state.teamName;
-        document.getElementById('header-day-label').textContent = 'Day ' + state.activeDay;
-        document.getElementById('header-date-label').textContent = formatDateShort(state.activeDay);
-        document.getElementById('demo-badge').classList.toggle('hidden', !state.isDemo);
+        const isPreSeason = state.activeDay === 0;
+        const prevBtn = document.getElementById('btn-prev-day');
+        const nextBtn = document.getElementById('btn-next-day');
+        if (isPreSeason) {
+          document.getElementById('header-day-label').textContent = getCSTShortDate();
+          document.getElementById('header-date-label').textContent = 'CST Countdown';
+          if (prevBtn) prevBtn.classList.add('hidden');
+          if (nextBtn) nextBtn.classList.add('hidden');
+        } else {
+          document.getElementById('header-day-label').textContent = 'Day ' + state.activeDay;
+          document.getElementById('header-date-label').textContent = formatDateShort(state.activeDay);
+          if (prevBtn) prevBtn.classList.remove('hidden');
+          if (nextBtn) nextBtn.classList.remove('hidden');
+        }
         document.getElementById('reminder-active-dot').classList.toggle('hidden', !state.reminders.enabled);
 
         const activeMember = state.members.find(m => m.id === state.claimedMemberId);
@@ -1392,15 +1478,23 @@
           pDot.style.background = '#a3e635';
           pName.textContent = 'Claim';
         }
+      }
 
-        const daysUntil = getDaysUntil2027();
-        const banner = document.getElementById('pre2027-banner');
-        if (daysUntil > 0 && state.isDemo) {
-          banner.classList.remove('hidden');
-          document.getElementById('pre2027-text').textContent =
-            '2027 kicks off in ' + daysUntil + ' day' + (daysUntil === 1 ? '' : 's') + '! Previewing Day ' + state.activeDay + ' with sample squad data.';
-        } else {
-          banner.classList.add('hidden');
+      function updateLiveCountdowns() {
+        const mid = getTimeUntilMidnightCST();
+        const midEl = document.getElementById('midnight-countdown-text');
+        if (midEl) midEl.textContent = mid.formatted;
+        const lbReset = document.getElementById('lb-reset-timer');
+        if (lbReset) lbReset.textContent = mid.formatted;
+
+        const kick = getTimeUntil2027CST();
+        const kickEl = document.getElementById('kickoff-countdown-text');
+        if (kickEl) {
+          kickEl.textContent = `${kick.days}d ${String(kick.hours).padStart(2, '0')}h ${String(kick.mins).padStart(2, '0')}m ${String(kick.secs).padStart(2, '0')}s`;
+        }
+        if (state.activeDay === 0) {
+          const snap2 = document.getElementById('snap-streak');
+          if (snap2) snap2.textContent = mid.formatted;
         }
       }
 
@@ -1408,13 +1502,95 @@
       function renderToday() {
         const day = state.activeDay;
         const me = getCurrentMember();
+        const isPreSeason = day === 0;
+
+        document.getElementById('today-ring-wrap').classList.toggle('hidden', isPreSeason);
+        document.getElementById('preseason-kickoff-box').classList.toggle('hidden', !isPreSeason);
+        document.getElementById('preseason-leaderboard-card').classList.toggle('hidden', !isPreSeason);
+        document.getElementById('checkin-board-card').classList.toggle('hidden', isPreSeason);
+        document.getElementById('today-target-wrap').classList.toggle('hidden', isPreSeason);
+
+        updateLiveCountdowns();
+
+        if (isPreSeason) {
+          const todayKey = getCSTDateKey();
+          const board = state.members.map(m => {
+            const t = getMemberCSTDayTotal(m.id, todayKey);
+            return { member: m, reps: t.reps, avgRepSec: t.avgRepSec };
+          }).sort((a, b) => b.reps - a.reps);
+
+          const myEntry = board.find(x => x.member.id === me.id) || { reps: 0, avgRepSec: 0 };
+          const myRank = board.findIndex(x => x.member.id === me.id) + 1;
+          const teamTodayTotal = board.reduce((s, x) => s + x.reps, 0);
+          const leaderReps = board.length > 0 ? board[0].reps : 0;
+
+          document.getElementById('today-date-pill').textContent = getCSTDisplayDate();
+          document.getElementById('today-counter-label').textContent = 'Your Push-Ups Today (CST)';
+          document.getElementById('today-done-count').textContent = myEntry.reps;
+
+          const badge = document.getElementById('today-status-badge');
+          badge.textContent = 'Countdown to 2027';
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30';
+
+          const breakdownEl = document.getElementById('today-quota-breakdown');
+          breakdownEl.innerHTML = `
+            <span class="px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-300 border border-lime-400/30 font-bold">${myEntry.reps > 0 ? 'Rank #' + myRank + ' Today' : 'Open Warm-Up'}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/[0.06] text-zinc-300 font-semibold">Daily Leaderboard · CST</span>
+          `;
+
+          document.getElementById('penalty-alert-card').classList.add('hidden');
+
+          // Render Today's CST Leaderboard
+          const lbEl = document.getElementById('preseason-leaderboard-list');
+          lbEl.innerHTML = board.map((entry, idx) => {
+            const m = entry.member;
+            const isLeader = idx === 0 && entry.reps > 0;
+            const barPct = leaderReps > 0 ? Math.round((entry.reps / leaderReps) * 100) : 0;
+            return `
+              <div class="p-3.5 rounded-2xl ${isLeader ? 'bg-amber-400/10 border-amber-400/30' : 'bg-zinc-900/80 border-white/[0.07]'} border flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <span class="text-xs font-black w-5 text-center tabular-nums ${isLeader ? 'text-amber-400' : 'text-zinc-500'}">#${idx + 1}</span>
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xs text-zinc-950 shrink-0" style="background:${m.color}">
+                    ${getInitials(m.name)}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-sm font-bold text-white truncate">
+                        ${escapeHtml(m.name)}
+                        ${m.id === state.claimedMemberId ? '<span class="text-[10px] font-semibold text-lime-400 ml-1">(You)</span>' : ''}
+                      </p>
+                      <div class="text-right shrink-0">
+                        <span class="text-sm font-black tabular-nums ${isLeader ? 'text-amber-300' : 'text-lime-400'}">${entry.reps}</span>
+                        <span class="text-[11px] text-zinc-400 ml-0.5">reps</span>
+                        ${entry.avgRepSec > 0 ? `<span class="text-[10px] text-cyan-300 ml-1.5 tabular-nums">${entry.avgRepSec.toFixed(2)}s</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-zinc-800 mt-1.5 overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-300" style="width:${barPct}%; background:${isLeader ? '#fbbf24' : m.color}"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          document.getElementById('snap-1-label').textContent = 'Squad Today';
+          document.getElementById('snap-tomorrow').textContent = teamTodayTotal;
+          document.getElementById('snap-1-sub').textContent = 'total CST reps';
+          document.getElementById('snap-2-label').textContent = 'Resets In';
+          document.getElementById('snap-streak').textContent = getTimeUntilMidnightCST().formatted;
+          document.getElementById('snap-2-sub').textContent = 'midnight CST';
+          return;
+        }
+
+        // ---- 2027 Challenge Mode (Day 1..365) ----
         const summary = getMemberDaySummary(me.id, day);
 
         document.getElementById('today-date-pill').textContent = formatDateLong(day);
+        document.getElementById('today-counter-label').textContent = 'Day ' + day + ' Quota';
         document.getElementById('today-done-count').textContent = summary.doneReps;
         document.getElementById('today-target-count').textContent = summary.totalTarget;
 
-        // Status badge
         const badge = document.getElementById('today-status-badge');
         if (summary.status === 'done') {
           badge.textContent = 'Completed';
@@ -1427,7 +1603,6 @@
           badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25';
         }
 
-        // Breakdown chips
         const breakdownEl = document.getElementById('today-quota-breakdown');
         let chipsHtml = `<span class="px-2.5 py-1 rounded-lg bg-white/[0.06] text-zinc-300 font-semibold">Base: ${summary.baseQuota}</span>`;
         if (summary.penaltyOwed > 0) {
@@ -1437,7 +1612,6 @@
         }
         breakdownEl.innerHTML = chipsHtml;
 
-        // Progress ring
         const pct = summary.totalTarget > 0 ? Math.min(100, Math.round((summary.doneReps / summary.totalTarget) * 100)) : 100;
         const circumference = 263.89;
         const offset = circumference - (pct / 100) * circumference;
@@ -1446,7 +1620,6 @@
         ringEl.style.stroke = summary.status === 'missed' ? '#fb7185' : '#a3e635';
         document.getElementById('today-pct-text').textContent = pct + '%';
 
-        // Penalty alert card
         const missedIds = state.missed[String(day)] || [];
         const alertCard = document.getElementById('penalty-alert-card');
         if (missedIds.length > 0) {
@@ -1464,7 +1637,6 @@
           alertCard.classList.add('hidden');
         }
 
-        // Team Check-in list
         const teamList = document.getElementById('today-team-list');
         teamList.innerHTML = state.members.map(m => {
           const s = getMemberDaySummary(m.id, day);
@@ -1501,11 +1673,14 @@
           `;
         }).join('');
 
-        // Snapshots
+        document.getElementById('snap-1-label').textContent = 'Tomorrow';
         document.getElementById('snap-tomorrow').textContent = Math.min(365, day + 1);
+        document.getElementById('snap-1-sub').textContent = 'base reps';
+        document.getElementById('snap-2-label').textContent = 'Your Streak';
         const allStats = computeAllMemberStats();
         const myStat = allStats.find(x => x.member.id === me.id);
         document.getElementById('snap-streak').textContent = (myStat ? myStat.streak : 0) + 'd';
+        document.getElementById('snap-2-sub').textContent = 'days active';
       }
 
       // ---------- Render Team Tab ----------
@@ -1779,7 +1954,7 @@
                     ${escapeHtml(m.name)} · <span class="text-lime-400">${l.reps} reps</span>
                   </p>
                   <p class="text-[11px] text-zinc-400">
-                    Day ${l.day} · ${(l.avgRepSec || 0).toFixed(2)}s/rep · ${methodBadge}
+                    ${l.day > 0 ? 'Day ' + l.day : (l.dateKey || getCSTDateKey(new Date(l.ts))) + ' CST'} · ${(l.avgRepSec || 0).toFixed(2)}s/rep · ${methodBadge}
                   </p>
                 </div>
               </div>
@@ -1811,13 +1986,22 @@
 
       function updateCameraSessionUI() {
         const memberId = document.getElementById('cam-member-select').value || (state.members[0] && state.members[0].id);
-        const summary = getMemberDaySummary(memberId, state.activeDay);
-        const rem = Math.max(0, summary.remaining - sessionReps);
+        const remLabel = document.getElementById('sess-remaining-label');
+        let thirdVal = 0;
+        if (state.activeDay === 0) {
+          const todayDone = getMemberCSTDayTotal(memberId, getCSTDateKey()).reps;
+          if (remLabel) remLabel.textContent = 'Today (CST)';
+          thirdVal = todayDone + sessionReps;
+        } else {
+          const summary = getMemberDaySummary(memberId, state.activeDay);
+          if (remLabel) remLabel.textContent = 'Remaining';
+          thirdVal = Math.max(0, summary.remaining - sessionReps);
+        }
 
         document.getElementById('sess-reps').textContent = sessionReps;
         document.getElementById('cam-hud-reps').textContent = sessionReps;
         document.getElementById('tap-pad-count').textContent = sessionReps;
-        document.getElementById('sess-remaining').textContent = rem;
+        document.getElementById('sess-remaining').textContent = thirdVal;
 
         const avg = sessionRepTimes.length > 0
           ? sessionRepTimes.reduce((a, b) => a + b, 0) / sessionRepTimes.length
@@ -2017,10 +2201,16 @@
 
       function sendPushReminder(isTest = false) {
         const me = getCurrentMember();
-        const s = getMemberDaySummary(me.id, state.activeDay);
-        const body = s.remaining > 0
-          ? `Day ${state.activeDay}: You have ${s.remaining} pushup${s.remaining === 1 ? '' : 's'} left today${s.penaltyOwed > 0 ? ` (includes +${s.penaltyOwed} team debt!)` : ''}.`
-          : `Day ${state.activeDay} complete! Great work hitting ${s.totalTarget} pushups.`;
+        let body = '';
+        if (state.activeDay === 0) {
+          const t = getMemberCSTDayTotal(me.id, getCSTDateKey());
+          body = `Pre-Season CST Leaderboard: You have ${t.reps} pushups today. Resets at midnight CST (${getTimeUntilMidnightCST().formatted} left)!`;
+        } else {
+          const s = getMemberDaySummary(me.id, state.activeDay);
+          body = s.remaining > 0
+            ? `Day ${state.activeDay}: You have ${s.remaining} pushup${s.remaining === 1 ? '' : 's'} left today${s.penaltyOwed > 0 ? ` (includes +${s.penaltyOwed} team debt!)` : ''}.`
+            : `Day ${state.activeDay} complete! Great work hitting ${s.totalTarget} pushups.`;
+        }
 
         if (typeof Notification !== 'undefined') {
           if (Notification.permission === 'granted') {
@@ -2144,6 +2334,7 @@
           id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           memberId,
           day,
+          dateKey: getCSTDateKey(),
           reps: Number(reps),
           avgRepSec: Number(avgRepSec) || 1.8,
           totalSec: Number(reps) * (Number(avgRepSec) || 1.8),
@@ -2189,6 +2380,10 @@
 
       // Day Picker Modal
       document.getElementById('btn-open-day-picker').addEventListener('click', () => {
+        if (state.activeDay === 0) {
+          showToast('Pre-season CST leaderboard — Day 1 starts Jan 1, 2027!');
+          return;
+        }
         const slider = document.getElementById('dp-slider');
         slider.value = state.activeDay;
         document.getElementById('dp-preview-day').textContent = 'Day ' + state.activeDay;
@@ -2222,25 +2417,29 @@
       });
       document.getElementById('btn-open-install').addEventListener('click', () => openModal('modal-install'));
 
-      // Reset Demo Data
+      // Reset All Logs
       function resetToClean2027() {
         state = createCleanState();
         saveState();
         closeModals();
         renderAll();
-        showToast('Cleared demo data — ready for Day 1 of 2027!');
+        showToast('Cleared all logs — starting fresh!');
       }
-      document.getElementById('btn-reset-clean').addEventListener('click', resetToClean2027);
       document.getElementById('btn-reset-all-modal').addEventListener('click', resetToClean2027);
 
       // Today Actions
       document.getElementById('btn-launch-camera').addEventListener('click', () => switchTab('camera'));
       document.getElementById('btn-goto-invite').addEventListener('click', () => switchTab('team'));
+      document.getElementById('btn-goto-invite-pre').addEventListener('click', () => switchTab('team'));
       document.getElementById('btn-open-quick-log').addEventListener('click', () => {
         populateMemberSelects(true);
         const me = getCurrentMember();
-        const sum = getMemberDaySummary(me.id, state.activeDay);
-        document.getElementById('ql-reps').value = sum.remaining > 0 ? sum.remaining : state.activeDay;
+        if (state.activeDay === 0) {
+          document.getElementById('ql-reps').value = 10;
+        } else {
+          const sum = getMemberDaySummary(me.id, state.activeDay);
+          document.getElementById('ql-reps').value = sum.remaining > 0 ? sum.remaining : state.activeDay;
+        }
         openModal('modal-quick-log');
       });
 
@@ -2558,6 +2757,20 @@
       document.getElementById('modal-backdrop').addEventListener('click', e => {
         if (e.target.id === 'modal-backdrop' && state.claimedMemberId) closeModals();
       });
+
+      // Live 1-second CST Midnight Reset & Jan 1 Rollover Timer
+      let lastKnownCSTDate = getCSTDateKey();
+      setInterval(() => {
+        updateLiveCountdowns();
+        const nowCSTDate = getCSTDateKey();
+        if (nowCSTDate !== lastKnownCSTDate) {
+          lastKnownCSTDate = nowCSTDate;
+          state.activeDay = getRealDayOf2027() || 0;
+          saveState();
+          renderAll();
+          showToast('Midnight CST — daily counter reset!');
+        }
+      }, 1000);
 
       // ---------- Init ----------
       checkInviteHash();
