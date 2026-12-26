@@ -139,6 +139,10 @@
 
       <!-- Right Action Icons -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-switch-profile" type="button" aria-label="Claim or switch profile" class="h-9 px-2.5 rounded-xl bg-zinc-900 border border-white/10 hover:border-lime-400/40 flex items-center gap-1.5 text-xs font-bold text-white transition">
+          <span id="header-profile-dot" class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black text-zinc-950 bg-lime-400">?</span>
+          <span id="header-profile-name" class="hidden sm:inline max-w-[72px] truncate">Claim</span>
+        </button>
         <button id="btn-open-reminders" type="button" aria-label="Reminders" class="relative w-9 h-9 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/20 transition">
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span id="reminder-active-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-lime-400"></span>
@@ -468,7 +472,13 @@
 
       <!-- Add Teammate + Roster -->
       <div class="rounded-3xl bg-[#141418] border border-white/[0.08] p-5">
-        <h3 class="text-base font-bold text-white mb-3">Roster (<span id="roster-count">3</span>)</h3>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold text-white">Roster (<span id="roster-count">3</span>)</h3>
+          <button id="btn-team-claim" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 flex items-center gap-1.5 transition">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-lime-400"></i>
+            <span>Switch Who I Am</span>
+          </button>
+        </div>
 
         <form id="form-add-member" class="flex gap-2 mb-4">
           <input id="input-member-name" type="text" maxlength="24" placeholder="Add friend's name (e.g., Sam)..." class="flex-1 rounded-xl bg-zinc-900 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-lime-400" required />
@@ -834,7 +844,7 @@
         </li>
         <li class="flex gap-2.5 items-start">
           <span class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-400 font-bold flex items-center justify-center shrink-0">3</span>
-          <span>Select <strong>Add to Home Screen</strong>. It launches fullscreen like a native app with your custom 2027 icon.</span>
+          <span>Select <strong>Add to Home Screen</strong>. The first time you or a friend open it from the Home Screen, it asks you to claim your name in the group.</span>
         </li>
       </ol>
       <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
@@ -876,6 +886,34 @@
           Save Name
         </button>
       </form>
+    </div>
+
+    <!-- 7. Claim Your Profile Modal (First-Time Home Screen / Invite Onboarding) -->
+    <div id="modal-claim-profile" class="modal-panel hidden w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#16161b] border border-lime-400/25 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="claim-team-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30 mb-1.5">2027 Pushup Pact</span>
+          <h3 class="text-lg font-extrabold text-white">Who are you in the group?</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Tap your name to claim your spot on this device.</p>
+        </div>
+        <button id="btn-close-claim" data-close-modal type="button" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="claim-member-list" class="space-y-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="pt-3 border-t border-white/[0.08]">
+        <p class="text-[11px] font-semibold text-zinc-400 mb-2">Not on the list yet? Add yourself &amp; claim:</p>
+        <form id="form-claim-new" class="flex gap-2">
+          <input id="input-claim-name" type="text" maxlength="24" placeholder="Enter your name..." class="flex-1 rounded-xl bg-zinc-900 border border-white/10 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-lime-400" required />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-extrabold text-xs transition shrink-0">
+            Join &amp; Claim
+          </button>
+        </form>
+      </div>
     </div>
 
   </div>
@@ -943,10 +981,11 @@
           teamCode: 'PACT-2027-X5',
           penaltyMode: 'full', // 'full' | 'split'
           activeDay: startDay,
+          claimedMemberId: null,
           members: [
-            { id: 'me', name: 'You', color: '#a3e635', isMe: true },
-            { id: 'm_alex', name: 'Alex', color: '#38bdf8', isMe: false },
-            { id: 'm_jordan', name: 'Jordan', color: '#f472b6', isMe: false }
+            { id: 'me', name: 'Sam', color: '#a3e635' },
+            { id: 'm_alex', name: 'Alex', color: '#38bdf8' },
+            { id: 'm_jordan', name: 'Jordan', color: '#f472b6' }
           ],
           // Sample Days 1-4 completed, Day 5 Alex missed -> You & Jordan owe 10 total!
           missed: {
@@ -979,17 +1018,23 @@
       }
 
       function createCleanState() {
+        const members = state.members && state.members.length ? state.members : [{ id: 'me', name: 'Sam', color: '#a3e635' }];
         return {
           isDemo: false,
           teamName: state.teamName || '2027 Pushup Pact',
           teamCode: state.teamCode || ('PACT-2027-' + Math.random().toString(36).slice(2, 5).toUpperCase()),
           penaltyMode: state.penaltyMode || 'full',
           activeDay: getRealDayOf2027() || 1,
-          members: state.members && state.members.length ? state.members : [{ id: 'me', name: 'You', color: '#a3e635', isMe: true }],
+          claimedMemberId: members.some(m => m.id === state.claimedMemberId) ? state.claimedMemberId : null,
+          members,
           missed: {},
           logs: [],
           reminders: state.reminders || { enabled: true, intervalHours: 3, startHour: 9, endHour: 22, muteWhenDone: true, lastSent: 0 }
         };
+      }
+
+      function getCurrentMember() {
+        return state.members.find(m => m.id === state.claimedMemberId) || state.members[0];
       }
 
       function loadState() {
@@ -1021,27 +1066,65 @@
           if (hash.startsWith('#join=')) {
             const encoded = decodeURIComponent(hash.slice(6));
             const data = JSON.parse(atob(encoded));
-            if (data && data.teamName && Array.isArray(data.members)) {
+            if (data && data.teamName && Array.isArray(data.members) && data.members.length > 0) {
               state.teamName = data.teamName;
               state.teamCode = data.teamCode || state.teamCode;
               state.penaltyMode = data.penaltyMode || 'full';
-              const existingNames = new Set(state.members.map(m => m.name.toLowerCase()));
-              data.members.forEach((m, idx) => {
-                if (!existingNames.has(m.name.toLowerCase())) {
-                  state.members.push({
-                    id: 'm_' + Date.now() + '_' + idx,
-                    name: m.name,
-                    color: m.color || AVATAR_COLORS[state.members.length % AVATAR_COLORS.length],
-                    isMe: false
-                  });
-                }
-              });
+              state.isDemo = false;
+              state.members = data.members.map((m, idx) => ({
+                id: m.id || ('m_' + Date.now() + '_' + idx),
+                name: m.name,
+                color: m.color || AVATAR_COLORS[idx % AVATAR_COLORS.length]
+              }));
+              state.claimedMemberId = null;
               saveState();
               window.location.hash = '';
-              showToast('Joined team "' + data.teamName + '"!');
+              showToast('Joined "' + data.teamName + '" — claim your name!');
             }
           }
         } catch (e) {}
+      }
+
+      // ---------- Claim Profile Modal Logic ----------
+      function openClaimModal(required = false) {
+        document.getElementById('claim-team-badge').textContent = state.teamName;
+        const closeBtn = document.getElementById('btn-close-claim');
+        if (closeBtn) closeBtn.classList.toggle('hidden', required && !state.claimedMemberId);
+
+        const listEl = document.getElementById('claim-member-list');
+        listEl.innerHTML = state.members.map(m => {
+          const isCurrent = m.id === state.claimedMemberId;
+          return `
+            <button data-action="claim-member" data-id="${m.id}" type="button" class="w-full p-3.5 rounded-2xl ${isCurrent ? 'bg-lime-400/15 border-lime-400/50' : 'bg-zinc-900/90 border-white/10 hover:border-lime-400/40 hover:bg-zinc-800/90'} border flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xs text-zinc-950 shrink-0" style="background:${m.color}">
+                  ${getInitials(m.name)}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-white truncate">${escapeHtml(m.name)}</p>
+                  <p class="text-[11px] text-zinc-400">${isCurrent ? 'Currently claimed on this device' : 'Tap to claim this spot'}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 ${isCurrent ? 'bg-lime-400 text-zinc-950' : 'bg-white/5 text-lime-300 border border-white/10'}">
+                ${isCurrent ? 'You' : 'Claim'}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        openModal('modal-claim-profile');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function claimMember(memberId) {
+        const m = state.members.find(x => x.id === memberId);
+        if (!m) return;
+        state.claimedMemberId = m.id;
+        saveState();
+        closeModals();
+        populateMemberSelects(true);
+        renderAll();
+        showToast('Welcome, ' + m.name + '! Profile claimed on this device.');
       }
 
       // ---------- Core Accountability Math ----------
@@ -1238,6 +1321,19 @@
         document.getElementById('demo-badge').classList.toggle('hidden', !state.isDemo);
         document.getElementById('reminder-active-dot').classList.toggle('hidden', !state.reminders.enabled);
 
+        const activeMember = state.members.find(m => m.id === state.claimedMemberId);
+        const pDot = document.getElementById('header-profile-dot');
+        const pName = document.getElementById('header-profile-name');
+        if (activeMember) {
+          pDot.textContent = getInitials(activeMember.name);
+          pDot.style.background = activeMember.color;
+          pName.textContent = activeMember.name;
+        } else {
+          pDot.textContent = '?';
+          pDot.style.background = '#a3e635';
+          pName.textContent = 'Claim';
+        }
+
         const daysUntil = getDaysUntil2027();
         const banner = document.getElementById('pre2027-banner');
         if (daysUntil > 0 && state.isDemo) {
@@ -1252,7 +1348,7 @@
       // ---------- Render Today Tab ----------
       function renderToday() {
         const day = state.activeDay;
-        const me = state.members.find(m => m.isMe) || state.members[0];
+        const me = getCurrentMember();
         const summary = getMemberDaySummary(me.id, day);
 
         document.getElementById('today-date-pill').textContent = formatDateLong(day);
@@ -1325,7 +1421,7 @@
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-2">
-                    <p class="text-sm font-bold text-white truncate">${escapeHtml(m.name)} ${m.isMe ? '<span class="text-[10px] font-semibold text-lime-400 ml-1">(You)</span>' : ''}</p>
+                    <p class="text-sm font-bold text-white truncate">${escapeHtml(m.name)} ${m.id === state.claimedMemberId ? '<span class="text-[10px] font-semibold text-lime-400 ml-1">(You)</span>' : ''}</p>
                     <span class="text-xs font-bold tabular-nums ${statusColor}">${statusLabel}</span>
                   </div>
                   <div class="w-full h-1.5 rounded-full bg-zinc-800 mt-1.5 overflow-hidden">
@@ -1364,7 +1460,7 @@
           teamName: state.teamName,
           teamCode: state.teamCode,
           penaltyMode: state.penaltyMode,
-          members: state.members.map(m => ({ name: m.name, color: m.color }))
+          members: state.members.map(m => ({ id: m.id, name: m.name, color: m.color }))
         };
         const encoded = encodeURIComponent(btoa(JSON.stringify(payload)));
         const baseUrl = window.location.href.startsWith('http')
@@ -1379,29 +1475,39 @@
 
         // Roster list
         const listEl = document.getElementById('team-roster-list');
-        listEl.innerHTML = state.members.map(m => `
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-900/80 border border-white/[0.07]">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs text-zinc-950" style="background:${m.color}">
+        listEl.innerHTML = state.members.map(m => {
+          const isClaimed = m.id === state.claimedMemberId;
+          return `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-zinc-900/80 border ${isClaimed ? 'border-lime-400/30' : 'border-white/[0.07]'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs text-zinc-950 shrink-0" style="background:${m.color}">
                 ${getInitials(m.name)}
               </div>
-              <div>
-                <p class="text-sm font-bold text-white">${escapeHtml(m.name)} ${m.isMe ? '<span class="text-[10px] text-lime-400 font-semibold">(Admin)</span>' : ''}</p>
-                <p class="text-[11px] text-zinc-400">${m.isMe ? 'Your account' : 'Team member'}</p>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(m.name)} ${isClaimed ? '<span class="text-[10px] text-lime-400 font-semibold">(You)</span>' : ''}</p>
+                <p class="text-[11px] text-zinc-400">${isClaimed ? 'Claimed on this device' : 'Team member'}</p>
               </div>
             </div>
-            ${!m.isMe ? `
-              <button data-action="remove-member" data-id="${m.id}" type="button" class="p-2 rounded-xl text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition" aria-label="Remove ${escapeHtml(m.name)}">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>` : ''}
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!isClaimed ? `
+                <button data-action="claim-from-roster" data-id="${m.id}" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-lime-400/20 border border-white/10 text-[11px] font-bold text-lime-300 transition">
+                  Claim
+                </button>` : ''}
+              ${!isClaimed && state.members.length > 1 ? `
+                <button data-action="remove-member" data-id="${m.id}" type="button" class="p-2 rounded-xl text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition" aria-label="Remove ${escapeHtml(m.name)}">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>` : ''}
+            </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         populateMemberSelects();
         if (window.lucide) lucide.createIcons();
       }
 
-      function populateMemberSelects() {
+      function populateMemberSelects(forceClaimed = false) {
+        const me = getCurrentMember();
         const selects = [
           document.getElementById('cam-member-select'),
           document.getElementById('ql-member')
@@ -1410,9 +1516,13 @@
           if (!sel) return;
           const prev = sel.value;
           sel.innerHTML = state.members.map(m =>
-            `<option value="${m.id}">${escapeHtml(m.name)}${m.isMe ? ' (You)' : ''}</option>`
+            `<option value="${m.id}">${escapeHtml(m.name)}${m.id === state.claimedMemberId ? ' (You)' : ''}</option>`
           ).join('');
-          if (state.members.some(m => m.id === prev)) sel.value = prev;
+          if (!forceClaimed && state.members.some(m => m.id === prev)) {
+            sel.value = prev;
+          } else if (me) {
+            sel.value = me.id;
+          }
         });
 
         const filterSel = document.getElementById('log-filter-member');
@@ -1430,7 +1540,7 @@
 
       function renderStats() {
         const stats = computeAllMemberStats();
-        const me = state.members.find(m => m.isMe) || state.members[0];
+        const me = getCurrentMember();
         const myStat = stats.find(s => s.member.id === me.id) || { totalReps: 0 };
 
         const teamTotal = stats.reduce((sum, s) => sum + s.totalReps, 0);
@@ -1847,7 +1957,7 @@
       }
 
       function sendPushReminder(isTest = false) {
-        const me = state.members.find(m => m.isMe) || state.members[0];
+        const me = getCurrentMember();
         const s = getMemberDaySummary(me.id, state.activeDay);
         const body = s.remaining > 0
           ? `Day ${state.activeDay}: You have ${s.remaining} pushup${s.remaining === 1 ? '' : 's'} left today${s.penaltyOwed > 0 ? ` (includes +${s.penaltyOwed} team debt!)` : ''}.`
@@ -1920,7 +2030,7 @@
         const elapsedMs = Date.now() - (state.reminders.lastSent || 0);
         if (elapsedMs < state.reminders.intervalHours * 3600 * 1000) return;
 
-        const me = state.members.find(m => m.isMe) || state.members[0];
+        const me = getCurrentMember();
         const s = getMemberDaySummary(me.id, state.activeDay);
         if (state.reminders.muteWhenDone && s.remaining === 0) return;
 
@@ -2068,8 +2178,8 @@
       document.getElementById('btn-launch-camera').addEventListener('click', () => switchTab('camera'));
       document.getElementById('btn-goto-invite').addEventListener('click', () => switchTab('team'));
       document.getElementById('btn-open-quick-log').addEventListener('click', () => {
-        populateMemberSelects();
-        const me = state.members.find(m => m.isMe) || state.members[0];
+        populateMemberSelects(true);
+        const me = getCurrentMember();
         const sum = getMemberDaySummary(me.id, state.activeDay);
         document.getElementById('ql-reps').value = sum.remaining > 0 ? sum.remaining : state.activeDay;
         openModal('modal-quick-log');
@@ -2195,13 +2305,18 @@
       });
 
       document.getElementById('team-roster-list').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-action="remove-member"]');
+        const btn = e.target.closest('button[data-action]');
         if (!btn) return;
+        const action = btn.dataset.action;
         const id = btn.dataset.id;
-        state.members = state.members.filter(m => m.id !== id);
-        saveState();
-        renderAll();
-        showToast('Removed teammate');
+        if (action === 'claim-from-roster') {
+          claimMember(id);
+        } else if (action === 'remove-member') {
+          state.members = state.members.filter(m => m.id !== id);
+          saveState();
+          renderAll();
+          showToast('Removed teammate');
+        }
       });
 
       document.querySelectorAll('input[name="penaltyMode"]').forEach(r => {
@@ -2329,17 +2444,54 @@
         showToast('Deleted set from log');
       });
 
+      // Claim Profile Listeners
+      document.getElementById('btn-switch-profile').addEventListener('click', () => openClaimModal(false));
+      document.getElementById('btn-team-claim').addEventListener('click', () => openClaimModal(false));
+
+      document.getElementById('claim-member-list').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action="claim-member"]');
+        if (!btn) return;
+        claimMember(btn.dataset.id);
+      });
+
+      document.getElementById('form-claim-new').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('input-claim-name');
+        const name = input.value.trim();
+        if (!name) return;
+        const existing = state.members.find(m => m.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          input.value = '';
+          claimMember(existing.id);
+          return;
+        }
+        const newMember = {
+          id: 'm_' + Date.now(),
+          name,
+          color: AVATAR_COLORS[state.members.length % AVATAR_COLORS.length]
+        };
+        state.members.push(newMember);
+        input.value = '';
+        claimMember(newMember.id);
+      });
+
       // Modal Close Listeners
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', closeModals);
+        btn.addEventListener('click', () => {
+          if (!state.claimedMemberId) return;
+          closeModals();
+        });
       });
       document.getElementById('modal-backdrop').addEventListener('click', e => {
-        if (e.target.id === 'modal-backdrop') closeModals();
+        if (e.target.id === 'modal-backdrop' && state.claimedMemberId) closeModals();
       });
 
       // ---------- Init ----------
       checkInviteHash();
       renderAll();
+      if (!state.claimedMemberId) {
+        openClaimModal(true);
+      }
     })();
   </script>
 </body>
